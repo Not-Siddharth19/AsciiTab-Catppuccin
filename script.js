@@ -1,73 +1,71 @@
-// --- CONSTANTS & DEFAULTS ---
+// --- ASCIITAB V2: SCRIPT CORE ---
+
+// Default Configuration
 const defaultSettings = {
-    sidebar: true, widgets: true, ascii: true,
-    clock24h: true, clockSeconds: false, clockDate: true,
-    theme: 'mocha', font: 'normal', animations: 'on',
-    engine: 'google', newtab: false, suggestions: true,
-    asciiSize: 8, density: 'normal', alignment: 'center',
-    showTasks: true, showNotes: true, showTimer: true,
-    showWeather: true, showMedia: true, showSystem: true, showVisualizer: true,
-    backgroundOptimization: true, enableCommands: true, shortcuts: true, focusMode: false,
-    minimalismMode: 0
+    mode: 'standard', // 'standard' | 'ascii-only'
+    searchTrigger: 'ctrl-k', // 'ctrl-k' | '/' | 'space'
+    theme: 'mocha',
+    font: 'normal',
+    density: 'normal',
+    ascii: true,
+    asciiSize: 8,
+    animations: 'on',
+    showSearchBar: true,
+    clock24h: true,
+    clockSeconds: false,
+    clockDate: true,
+    showClock: true,
+    showHelpBar: true,
+    quickAccessStyle: 'letter', // 'letter' | 'custom' | 'name'
+    showQuickAccessLabels: false, // show name label under letter/custom tiles
+    engine: 'google',
+    newtab: false,
+    suggestions: true,
+    autofocus: true,
+    enableCommands: true
 };
-const defaultLinks = [
-    { category: "/general", links: [{ name: "dashboard", url: "https://gmail.com" }, { name: "calendar", url: "https://calendar.google.com" }] },
-    { category: "/media", links: [{ name: "youtube", url: "https://youtube.com" }, { name: "reddit", url: "https://reddit.com" }] },
-    { category: "/tech", links: [{ name: "github", url: "https://github.com" }, { name: "chatgpt", url: "https://chat.openai.com" }] }
+
+const defaultQuickLinks = [
+    { title: "GitHub", url: "https://github.com" },
+    { title: "YouTube", url: "https://youtube.com" },
+    { title: "ChatGPT", url: "https://chatgpt.com" },
+    { title: "Reddit", url: "https://reddit.com" },
+    { title: "Gmail", url: "https://mail.google.com" }
 ];
-const defaultCommands = [
-    { cmd: "!y", desc: "YouTube search", url: "https://youtube.com/results?search_query=" },
-    { cmd: "!yt", desc: "YouTube search", url: "https://youtube.com/results?search_query=" },
-    { cmd: "!gh", desc: "GitHub search", url: "https://github.com/search?q=" },
-    { cmd: "!r", desc: "Reddit sub", url: "https://reddit.com/r/" },
-    { cmd: "!g", desc: "Google search", url: "https://google.com/search?q=" },
+
+const defaultCustomCommands = [
+    { cmd: "!gh", desc: "GitHub Search", url: "https://github.com/search?q=" },
+    { cmd: "!yt", desc: "YouTube Search", url: "https://youtube.com/results?search_query=" },
+    { cmd: "!r", desc: "Reddit Subreddit", url: "https://reddit.com/r/" },
+    { cmd: "!g", desc: "Google Search", url: "https://google.com/search?q=" },
     { cmd: "!ai", desc: "ChatGPT", url: "https://chatgpt.com/?q=" },
+    { cmd: "!w", desc: "Wikipedia", url: "https://en.wikipedia.org/wiki/" },
     { cmd: "!wa", desc: "Wolfram Alpha", url: "https://www.wolframalpha.com/input/?i=" },
-    { cmd: "!w", desc: "Wikipedia search", url: "https://en.wikipedia.org/wiki/" },
     { cmd: "!maps", desc: "Google Maps", url: "https://www.google.com/maps/search/" },
-    { cmd: "!mail", desc: "Gmail search", url: "https://mail.google.com/mail/u/0/#search/" }
+    { cmd: "!mail", desc: "Gmail Search", url: "https://mail.google.com/mail/u/0/#search/" }
 ];
-const baseCommands = [
-    { cmd: "@h", desc: "Help menu" },
-    { cmd: "@c", desc: "Clear input" },
-    { cmd: "@s", desc: "Settings menu" },
-    { cmd: "@widgets", desc: "Widget Management" },
-    { cmd: "@wm", desc: "Widget Management" },
-    { cmd: "@theme", desc: "Change theme (mocha/frappe/macchiato/latte)" },
-    { cmd: "@ascii", desc: "Open ASCII Editor" },
-    { cmd: "@ae", desc: "Open ASCII Editor" },
-    { cmd: "@clearascii", desc: "Reset ASCII to default" },
-    { cmd: "@clear", desc: "Full clear input" },
-    { cmd: "@minimalium", desc: "Toggle True Minimalism Mode" },
-    { cmd: "@min", desc: "Toggle True Minimalism Mode" },
-    { cmd: "@reset", desc: "Factory reset dashboard" }
+
+const baseSystemCommands = [
+    { cmd: "@ae", desc: "Open ASCII Hero Editor modal" },
+    { cmd: "@ascii", desc: "Open ASCII Hero Editor modal" },
+    { cmd: "@h", desc: "Show command and keyboard help modal" },
+    { cmd: "@help", desc: "Show command and keyboard help modal" },
+    { cmd: "@s", desc: "Open dedicated Settings page" },
+    { cmd: "@settings", desc: "Open dedicated Settings page" },
+    { cmd: "@theme", desc: "Switch theme: mocha, macchiato, frappe, latte (or cycle)" },
+    { cmd: "@mode", desc: "Switch mode: standard or ascii-only (or toggle)" },
+    { cmd: "@q", desc: "Open Quick Access (folders & websites)" },
+    { cmd: "@quick", desc: "Open Quick Access (folders & websites)" },
+    { cmd: "@f", desc: "Browse/filter Quick Access folders" },
+    { cmd: "@folders", desc: "Browse/filter Quick Access folders" },
+    { cmd: "@c", desc: "Clear search input" },
+    { cmd: "@clear", desc: "Clear search input" },
+    { cmd: "@r", desc: "Reload page" },
+    { cmd: "@reload", desc: "Reload page" },
+    { cmd: "@reset", desc: "Restore default preferences" }
 ];
+
 const asciiPresets = {
-    custom: `$$$$$$$$$$$$$$$$""$o$o$o$o$o$oo$$""$$$$$$$$$$$$$$$
-$$$$$$$$$$$$""o$$$$$$$$$$"$"$$$$$$$o$"$$$$$$$$$$$$
-$$$$$$$$$"$o$$$$""$oo $ ""      """$$$oo"$$$$$$$$$
-$$$$$$$"o$$$$"   ""o  $oo o o       ""$$$o"$$$$$$$
-$$$$$"o$$$"       oo$$$$$$$$$$o        "$$$o"$$$$$
-$$$$"o$$$  $  o$$$$$$$$$$$$$$"$$oo       "$$$ $$$$
-$$$"$$$"   "$$$$$$$$$$$$$$$$o$o$$$"        $$$o$$$
-$$ $$$    o$$$$$$$$$$$$$$$$$$$$$$$$o o   o  "$$o"$
-$"$$$"    o$$$$$$$$$"$$$$$$"" "$$$$$$"$$$$$  $$$"$
-$o$$"    o$$$$$$$$$$o""$$$""""ooo"$$$$$$$$"   $$$"
-$o$$"    o$$$$$$$$$$            ""oo"$"$o""   $$$o
-o$$$     o$$$$$$$$$$                """""$    o$$o
-o$$$    o$$$$$$$$$$$$o                   "o "oo$$o
-o$$$  oo$$$$$$$$$$$$$$$$ooooooo$$$$$oo    $"$ "$$o
-o$$$"  ""  $$$$$$$$$$$$$$$$$$$$$$$$$$$$o    " $$$
-$ $$$       "$$$$$$$$$$$$$$$$$$$$$$$$$$$o    o$$"$
-$$"$$o       "$$$$$$$$$$$$$$$$$$$$$$$$$$$o   $$$o$
-$$o$$$o       $$""$$$$$$$$$$$$$$$$$$$$$$$o  $$$ $$
-$$$o"$$o    "$""  "$""$$$$$$$$$$$$$$$$$$$oo$$$"$$$
-$$$$o"$$$o        "     $$$$$$$$$$$$$$$$$o$$"o$$$$
-$$$$$$o"$$$o         oo$$$$$$$$$$$$$$$$$$$$"o$$$$$
-$$$$$$$$o"$$$$ooooo$$$$$$$$$$$$$$$$$$$$$$"o$$$$$$$
-$$$$$$$$$$o""$$$$$$$$$$$$$$$$$$$$$$$$$"oo$$$$$$$$$
-$$$$$$$$$$$$$o$""$$$$$$$$$$$$$$$$$""oo$$$$$$$$$$$$
-$$$$$$$$$$$$$$$$$$o$o$"$"$"$"$oo$o$$$$$$$$$$$$$$$$`,
     default: `  /$$$$$$                      /$$ /$$ /$$$$$$$$        /$$      
  /$$__  $$                    |__/|__/|__  $$__/       | $$      
 | $$  \\ $$  /$$$$$$$  /$$$$$$$ /$$ /$$   | $$  /$$$$$$ | $$$$$$$ 
@@ -76,6 +74,13 @@ $$$$$$$$$$$$$$$$$$o$o$"$"$"$"$oo$o$$$$$$$$$$$$$$$$`,
 | $$  | $$ \\____  $$| $$      | $$| $$   | $$ /$$__  $$| $$  | $$
 | $$  | $$ /$$$$$$$/|  $$$$$$$| $$| $$   | $$|  $$$$$$$| $$$$$$$/
 |__/  |__/|_______/  \\_______/|__/|__/   |__/ \\_______/|_______/`,
+    minimal: `                    |
+____________    __ -+-  ____________
+\\_____     /   /_ \\ |   \\     _____/
+ \\_____    \\____/  \\____/    _____/
+  \\_____                    _____/
+     \\___________  ___________/
+               /____\\`,
     tux: `         _nnnn_
         dGGGGMMb
        @p~qp~~qMb
@@ -115,19 +120,12 @@ _)      \\.___.,|     .'
         -\`\\,,    .                  .-
           ' .  _                 .- \`
               '\`~\\.__,obb#q==~'''`,
-    minimal: `                    |
-____________    __ -+-  ____________
-\\_____     /   /_ \\ |   \\     _____/
- \\_____    \\____/  \\____/    _____/
-  \\_____                    _____/
-     \\___________  ___________/
-               /____\\`,
     dragon: `$$$$$$$$$$$$$$$$""$o$o$o$o$o$oo$$""$$$$$$$$$$$$$$$
 $$$$$$$$$$$$""o$$$$$$$$$$"$"$$$$$$$o$"$$$$$$$$$$$$
-$$$$$$$$$"$o$$$$""$oo $ ""      """$$$oo"$$$$$$$$$
-$$$$$$$"o$$$$"   ""o  $oo o o       ""$$$o"$$$$$$$$
-$$$$$"o$$$"       oo$$$$$$$$$$o        "$$$o"$$$$$$
-$$$$"o$$$  $  o$$$$$$$$$$$$$$"$$oo       "$$$ $$$$$
+$$$$$$$$"$o$$$$""$oo $ ""      """$$$oo"$$$$$$$$$
+$$$$$$$"o$$$$"   ""o  $oo o o       ""$$$o"$$$$$$$
+$$$$$"o$$$"       oo$$$$$$$$$$o        "$$$o"$$$$$
+$$$$"o$$$  $  o$$$$$$$$$$$$$$"$$oo       "$$$ $$$$
 $$$"$$$"   "$$$$$$$$$$$$$$$$o$o$$$"        $$$o$$$
 $$ $$$    o$$$$$$$$$$$$$$$$$$$$$$$$o o   o  "$$o"$
 $"$$$"    o$$$$$$$$$"$$$$$$"" "$$$$$$"$$$$$  $$$"$
@@ -146,1212 +144,1516 @@ $$$$$$o"$$$o         oo$$$$$$$$$$$$$$$$$$$$"o$$$$$
 $$$$$$$$o"$$$$ooooo$$$$$$$$$$$$$$$$$$$$$$"o$$$$$$$
 $$$$$$$$$$o""$$$$$$$$$$$$$$$$$$$$$$$$$"oo$$$$$$$$$
 $$$$$$$$$$$$$o$""$$$$$$$$$$$$$$$$$""oo$$$$$$$$$$$$
-$$$$$$$$$$$$$$$$$$o$o$"$"$"$"$oo$o$$$$$$$$$$$$$$$$`
+$$$$$$$$$$$$$$$$$o$o$"$"$"$"$oo$o$$$$$$$$$$$$$$$$`,
+    custom: `  /\\_/\\  
+ ( o.o ) 
+  > ^ <  AsciiTab V2`
 };
 
-// --- STATE ---
+// Safe storage utilities
 function getSafeStorage(key, fallback) {
     try {
         const item = localStorage.getItem(key);
-        if (!item || item === "undefined") return fallback;
+        if (!item || item === "undefined" || item === "null") return fallback;
         return JSON.parse(item);
     } catch (e) {
-        console.warn(`Failed to parse localStorage [${key}]`, e);
+        console.warn(`[AsciiTab] Error reading localStorage [${key}]`, e);
         return fallback;
     }
 }
 
-let currentSettings = Object.assign({}, defaultSettings, getSafeStorage('settings', {}));
-let customCommands = getSafeStorage('customCommands', defaultCommands);
+function setSafeStorage(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {
+        console.error(`[AsciiTab] Error writing localStorage [${key}]`, e);
+    }
+}
+
+// Migrate settings/links
+function initializeState() {
+    let saved = getSafeStorage('settings', {});
+    let settings = Object.assign({}, defaultSettings, saved);
+    if (typeof settings.enableCommands === 'undefined') {
+        settings.enableCommands = true;
+    }
+
+    let quickLinks = getSafeStorage('quickLinks', null);
+    if (!quickLinks || !Array.isArray(quickLinks) || quickLinks.length === 0) {
+        const oldLinks = getSafeStorage('links', null);
+        if (Array.isArray(oldLinks) && oldLinks.length > 0 && oldLinks[0].links) {
+            quickLinks = [];
+            oldLinks.forEach(cat => {
+                if (Array.isArray(cat.links)) {
+                    cat.links.forEach(l => {
+                        if (quickLinks.length < 8) quickLinks.push({ title: l.name, url: l.url });
+                    });
+                }
+            });
+        }
+        if (!quickLinks || quickLinks.length === 0) {
+            quickLinks = defaultQuickLinks;
+        }
+        setSafeStorage('quickLinks', quickLinks);
+    }
+
+    let customCmds = getSafeStorage('customCommands', defaultCustomCommands);
+    if (!Array.isArray(customCmds) || customCmds.length === 0) {
+        customCmds = defaultCustomCommands;
+        setSafeStorage('customCommands', customCmds);
+    }
+
+    // Quick Access Items — migrate from quickLinks if no QA data exists
+    let qaItems = getSafeStorage('quickAccessItems', null);
+    if (!qaItems || !Array.isArray(qaItems)) {
+        // Migrate existing quickLinks into Quick Access website items
+        qaItems = [];
+        if (Array.isArray(quickLinks) && quickLinks.length > 0) {
+            quickLinks.forEach((link, idx) => {
+                qaItems.push({
+                    id: generateQAId(),
+                    name: link.title || 'Untitled',
+                    type: 'website',
+                    url: link.url || '',
+                    parentFolder: null,
+                    order: idx,
+                    onHomepage: idx < 5, // first 5 go to homepage
+                    homepageOrder: idx < 5 ? idx : -1
+                });
+            });
+        }
+        setSafeStorage('quickAccessItems', qaItems);
+    }
+    // Ensure all items have required fields (backward compat)
+    qaItems = qaItems.map((item, idx) => ({
+        id: item.id || generateQAId(),
+        name: item.name || 'Untitled',
+        type: item.type || 'website',
+        url: item.url || '',
+        parentFolder: item.parentFolder || null,
+        order: typeof item.order === 'number' ? item.order : idx,
+        onHomepage: typeof item.onHomepage === 'boolean' ? item.onHomepage : false,
+        homepageOrder: typeof item.homepageOrder === 'number' ? item.homepageOrder : -1,
+        customIcon: item.customIcon || null
+    }));
+
+    return { settings, quickLinks, customCmds, qaItems };
+}
+
+// Generate unique IDs for Quick Access items
+function generateQAId() {
+    return 'qa_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 6);
+}
+
+// Get the first letter for display
+function getItemLetter(name) {
+    if (!name || typeof name !== 'string') return '?';
+    const trimmed = name.trim();
+    if (trimmed.length === 0) return '?';
+    return trimmed.charAt(0).toUpperCase();
+}
+
+let { settings: currentSettings, quickLinks: currentQuickLinks, customCmds: currentCustomCommands, qaItems: currentQAItems } = initializeState();
 let selectedSuggestionIndex = -1;
+let suggestionFetchController = null;
+let isPopupSearchActive = false;
 
-const cmd = document.getElementById('cmd');
-const suggestions = document.getElementById('suggestions');
-const clock = document.getElementById('clock');
-const date = document.getElementById('date');
-const tasks = document.getElementById('tasks');
-const newTask = document.getElementById('newTask');
-const memo = document.getElementById('memo');
+// DOM Elements
+const cmdInput = document.getElementById('cmd');
+const popupCmdInput = document.getElementById('popup-cmd');
+const searchContainer = document.getElementById('search-container');
+const suggestionsBox = document.getElementById('suggestions');
+const popupSuggestionsBox = document.getElementById('popup-suggestions');
+const searchPopupBackdrop = document.getElementById('search-popup-backdrop');
+const clockDisplay = document.getElementById('clock');
+const dateDisplay = document.getElementById('date');
+const datetimeContainer = document.getElementById('datetime-container');
+const asciiArtDisplay = document.getElementById('ascii-art');
+const quickLinksNav = document.getElementById('quick-links');
+const footerHints = document.getElementById('footer-hints');
+const backdrop = document.getElementById('backdrop');
 
-// --- UTILS ---
-function getEngines() {
+// --- AUTOFOCUS ENGINE ---
+// Only focus search input in Standard Mode when search bar is enabled and autofocus is on
+function enforceFocus() {
+    if (currentSettings.mode === 'ascii-only') {
+        // Mode 2 must NEVER focus any search input on load
+        return;
+    }
+
+    if (!cmdInput || currentSettings.autofocus === false || !currentSettings.showSearchBar) return;
+    if (isModalOpen() || isPopupSearchActive) return;
+
+    cmdInput.focus();
+
+    requestAnimationFrame(() => {
+        if (document.activeElement !== cmdInput && !isModalOpen() && !isPopupSearchActive && currentSettings.mode !== 'ascii-only') {
+            cmdInput.focus();
+        }
+    });
+
+    setTimeout(() => {
+        if (document.activeElement !== cmdInput && !isModalOpen() && !isPopupSearchActive && currentSettings.mode !== 'ascii-only') {
+            cmdInput.focus();
+        }
+    }, 80);
+}
+
+function isModalOpen() {
+    return Boolean(document.querySelector('.modal[style*="display: block"]'));
+}
+
+// Trigger initial focus only if in standard mode
+if (currentSettings.mode === 'standard') {
+    enforceFocus();
+}
+
+// --- FLOATING SEARCH POPUP CONTROLS ---
+function openSearchPopup() {
+    if (!searchPopupBackdrop || !popupCmdInput) return;
+    isPopupSearchActive = true;
+    searchPopupBackdrop.classList.add('is-active');
+    popupCmdInput.value = '';
+    closeSuggestions();
+    
+    // Immediate and next-tick focus
+    popupCmdInput.focus();
+    requestAnimationFrame(() => {
+        popupCmdInput.focus();
+    });
+    setTimeout(() => {
+        popupCmdInput.focus();
+    }, 40);
+}
+
+function closeSearchPopup() {
+    if (!searchPopupBackdrop) return;
+    isPopupSearchActive = false;
+    searchPopupBackdrop.classList.remove('is-active');
+    closeSuggestions();
+    closeQAPopup();
+    if (popupCmdInput) {
+        popupCmdInput.value = '';
+        popupCmdInput.blur();
+    }
+}
+
+// Open Dedicated Settings Page
+function openSettingsPage() {
+    try {
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL) {
+            window.location.href = chrome.runtime.getURL('settings.html');
+            return;
+        }
+    } catch (e) {}
+    window.location.href = 'settings.html';
+}
+
+// --- SEARCH & ENGINES ---
+function getSearchEngines() {
     return {
         google: "https://google.com/search?q=",
-        duckduckgo: "https://duckduckgo.com/?q="
+        duckduckgo: "https://duckduckgo.com/?q=",
+        bing: "https://www.bing.com/search?q=",
+        brave: "https://search.brave.com/search?q="
     };
 }
 
-function doSearch(url) {
+function executeSearch(query) {
+    if (!query) return;
+    const engines = getSearchEngines();
+    const baseUrl = engines[currentSettings.engine] || engines.google;
+    openDestination(baseUrl + encodeURIComponent(query));
+}
+
+function openDestination(url) {
     if (currentSettings.newtab) {
         window.open(url, '_blank');
     } else {
-        location.href = url;
+        window.location.href = url;
     }
 }
 
-// --- MODALS ---
-function closeModals() {
-    document.getElementById('backdrop').style.display = 'none';
-    document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
-    cmd.focus();
-}
+// --- COMMAND PARSING ---
+function handleCommandSubmit(rawInput, isFromPopup = false) {
+    const input = (rawInput || '').trim();
+    if (!input) return;
 
-document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeModals();
-    if (e.ctrlKey && e.key === 'k' && currentSettings.shortcuts) {
-        e.preventDefault();
-        cmd.focus();
-    }
-    if (e.ctrlKey && e.key === ',') {
-        e.preventDefault();
-        document.getElementById('backdrop').style.display = 'block';
-        document.getElementById('settings-modal').style.display = 'block';
-    }
-    if (e.ctrlKey && e.key === 'm') {
-        e.preventDefault();
-        openMinimaliumManager();
-    }
-});
+    const parts = input.split(/\s+/);
+    const trigger = parts[0].toLowerCase();
+    const query = parts.slice(1).join(" ");
 
-// --- CLOCK ---
-setInterval(() => {
-    const d = new Date();
-    let hrs = d.getHours();
-    const mins = d.getMinutes().toString().padStart(2, '0');
-    const secs = currentSettings.clockSeconds ? ":" + d.getSeconds().toString().padStart(2, '0') : "";
-    let timeString = "";
-    if (!currentSettings.clock24h) {
-        const ampm = hrs >= 12 ? ' PM' : ' AM';
-        hrs = hrs % 12 || 12;
-        timeString = `${hrs.toString().padStart(2, '0')}:${mins}${secs}${ampm}`;
-    } else {
-        timeString = `${hrs.toString().padStart(2, '0')}:${mins}${secs}`;
+    // System commands (@) ALWAYS execute
+    if (trigger === "@h" || trigger === "@help") {
+        if (isFromPopup) closeSearchPopup();
+        openHelpModal();
+        clearInputs();
+        return;
     }
-    if (clock) clock.innerText = timeString;
-    if (date) date.innerText = currentSettings.clockDate ? d.toDateString() : "";
-}, 1000);
-
-// --- COMMAND ENGINE ---
-if (cmd) {
-    cmd.addEventListener("keydown", e => {
-        const suggestionElements = document.querySelectorAll('.suggestion');
-        if (e.key === "ArrowDown") {
-            e.preventDefault();
-            if (suggestionElements.length > 0) {
-                selectedSuggestionIndex = (selectedSuggestionIndex + 1) % suggestionElements.length;
-                highlightSuggestion(suggestionElements);
-            }
-        } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            if (suggestionElements.length > 0) {
-                selectedSuggestionIndex = (selectedSuggestionIndex - 1 + suggestionElements.length) % suggestionElements.length;
-                highlightSuggestion(suggestionElements);
-            }
-        } else if (e.key === "Enter") {
-            e.preventDefault();
-            if (selectedSuggestionIndex >= 0 && suggestionElements.length > 0) {
-                const text = suggestionElements[selectedSuggestionIndex].dataset.cmd;
-                cmd.value = text + (text.startsWith("!") || text.startsWith("@") ? " " : "");
-                suggestions.style.display = "none";
-                selectedSuggestionIndex = -1;
-                if (!text.startsWith("!") && !text.startsWith("@")) go(text);
-                return;
-            }
-            executeCommand(cmd.value.trim());
-        } else if (e.key === "Escape") {
-            suggestions.style.display = "none";
-            selectedSuggestionIndex = -1;
+    if (trigger === "@s" || trigger === "@settings" || trigger === "@conf" || trigger === "@config") {
+        if (isFromPopup) closeSearchPopup();
+        openSettingsPage();
+        clearInputs();
+        return;
+    }
+    if (trigger === "@ae" || trigger === "@ascii" || trigger === "@edit" || trigger === "@art") {
+        if (isFromPopup) closeSearchPopup();
+        openAsciiModal();
+        clearInputs();
+        return;
+    }
+    if (trigger === "@c" || trigger === "@clear") {
+        clearInputs();
+        closeSuggestions();
+        if (isFromPopup) closeSearchPopup();
+        return;
+    }
+    if (trigger === "@r" || trigger === "@reload") {
+        clearInputs();
+        if (isFromPopup) closeSearchPopup();
+        window.location.reload();
+        return;
+    }
+    if (trigger === "@q" || trigger === "@quick" || trigger === "@qa") {
+        if (!isFromPopup) {
+            openSearchPopup();
         }
-    });
-
-    cmd.addEventListener("input", () => {
-        const q = cmd.value.trim();
-        selectedSuggestionIndex = -1;
-        if (!q) { suggestions.style.display = "none"; return; }
-
-        if (q.startsWith("@")) {
-            const matches = baseCommands.filter(c => c.cmd.startsWith(q.split(" ")[0].toLowerCase()));
-            renderSuggestions(matches.map(m => ({ text: m.cmd, desc: m.desc, value: m.cmd })));
-        } else if (q.startsWith("!")) {
-            const matches = customCommands.filter(c => c.cmd.startsWith(q.split(" ")[0].toLowerCase()));
-            renderSuggestions(matches.map(m => ({ text: m.cmd, desc: m.desc, value: m.cmd })));
-        } else if (currentSettings.suggestions && q.length >= 2) {
-            fetchSuggestions(q);
+        if (popupCmdInput) {
+            popupCmdInput.value = query ? `@q ${query}` : '@q';
+        }
+        openQAPopup(query, false);
+        return;
+    }
+    if (trigger === "@f" || trigger === "@folders" || trigger === "@folder") {
+        if (!isFromPopup) {
+            openSearchPopup();
+        }
+        if (popupCmdInput) {
+            popupCmdInput.value = query ? `@f ${query}` : '@f';
+        }
+        openQAPopup(query, true);
+        return;
+    }
+    if (trigger === "@mode") {
+        const requested = query.toLowerCase().trim();
+        if (requested === 'standard' || requested === 'ascii-only') {
+            currentSettings.mode = requested;
         } else {
-            suggestions.style.display = "none";
+            // Toggle between modes
+            currentSettings.mode = currentSettings.mode === 'standard' ? 'ascii-only' : 'standard';
         }
-    });
-
-    suggestions.addEventListener("click", e => {
-        const el = e.target.closest('.suggestion');
-        if (!el) return;
-        const query = el.dataset.cmd;
-        if (query.startsWith("!") || query.startsWith("@")) goCmd(query);
-        else go(query);
-    });
-}
-
-
-async function fetchSuggestions(q) {
-    if (!currentSettings.suggestions) return;
-    try {
-        const response = await fetch(`https://suggestqueries.google.com/complete/search?client=firefox&q=${encodeURIComponent(q)}`);
-        const data = await response.json();
-        const list = data[1];
-        if (!list || !list.length) {
-            if (suggestions) suggestions.style.display = "none";
-            return;
-        }
-
-        if (suggestions) {
-            suggestions.replaceChildren();
-            list.slice(0, 5).forEach(s => {
-                const div = document.createElement('div');
-                div.className = 'suggestion';
-                div.dataset.cmd = s;
-                div.textContent = s;
-                suggestions.appendChild(div);
-            });
-            suggestions.style.display = "block";
-        }
-    } catch (err) {
-        console.error("Suggestion fetch failed", err);
+        saveAndApplySettings();
+        clearInputs();
+        if (isFromPopup) closeSearchPopup();
+        return;
     }
-}
-
-function go(q) {
-    const engineUrl = getEngines()[currentSettings.engine] || getEngines().google;
-    doSearch(engineUrl + encodeURIComponent(q));
-}
-
-function goCmd(c) {
-    cmd.value = c + " ";
-    cmd.focus();
-    suggestions.style.display = "none";
-}
-
-function executeCommand(v) {
-    if (!v) return;
-    const terms = v.split(/\s+/);
-    const command = terms[0].toLowerCase();
-    const arg = terms.slice(1).join(" ");
-
-    if (currentSettings.enableCommands) {
-        if (command === "@h") {
-            renderHelp();
-            document.getElementById('backdrop').style.display = 'block';
-            document.getElementById('help-modal').style.display = 'block';
-            cmd.value = "";
-            return;
-        } else if (command === "@addcmd") {
-            openCommandManager();
-            cmd.value = "";
-            return;
-        } else if (command === "@c" || command === "@clear") {
-            cmd.value = "";
-            return;
-        } else if (command === "@reset") {
-            resetAll();
-            cmd.value = "";
-            return;
-        } else if (command === "@s") {
-            document.getElementById('backdrop').style.display = 'block';
-            document.getElementById('settings-modal').style.display = 'block';
-            cmd.value = "";
-            return;
-        } else if (command === "@theme" && ['mocha', 'frappe', 'macchiato', 'latte'].includes(arg)) {
-            currentSettings.theme = arg;
-            saveAndApplySettings();
-            cmd.value = "";
-            return;
-        } else if (command === "@ascii" || command === "@ae") {
-            openAsciiEditor();
-            return;
-        } else if (command === "@clearascii") {
-            localStorage.removeItem('customAscii');
-            applyCustomAscii();
-            cmd.value = "";
-            return;
-        } else if (command === "@widgets" || command === "@wm") {
-            document.getElementById('backdrop').style.display = 'block';
-            document.getElementById('widgets-modal').style.display = 'block';
-            cmd.value = "";
-            return;
-        } else if (command === "@add" || command === "@addlink") {
-            openAddLinkModal();
-            cmd.value = "";
-            return;
-        } else if (command === "@sidebar" && ['on', 'off'].includes(arg)) {
-            currentSettings.sidebar = arg === 'on';
-            saveAndApplySettings();
-            cmd.value = "";
-            return;
-        } else if (command === "@minimalium" || command === "@min") {
-            openMinimaliumManager();
-            cmd.value = "";
-            return;
+    if (trigger === "@theme") {
+        const allowed = ['mocha', 'macchiato', 'frappe', 'latte'];
+        const requested = query.toLowerCase().trim();
+        if (allowed.includes(requested)) {
+            currentSettings.theme = requested;
+        } else if (requested === 'dark') {
+            currentSettings.theme = 'mocha';
+        } else if (requested === 'light') {
+            currentSettings.theme = 'latte';
         } else {
-            const foundCustom = customCommands.find(c => c.cmd === command);
-            if (foundCustom) {
-                doSearch(arg ? foundCustom.url + encodeURIComponent(arg) : foundCustom.url.split('?')[0]);
-                return;
+            // Cycle through themes
+            const currIdx = allowed.indexOf(currentSettings.theme);
+            const nextIdx = (currIdx + 1) % allowed.length;
+            currentSettings.theme = allowed[nextIdx];
+        }
+        saveAndApplySettings();
+        clearInputs();
+        if (isFromPopup) closeSearchPopup();
+        return;
+    }
+    if (trigger === "@reset") {
+        if (confirm("Restore default preferences? (Commands and links will be kept)")) {
+            currentSettings = Object.assign({}, defaultSettings);
+            saveAndApplySettings();
+            clearInputs();
+            if (isFromPopup) closeSearchPopup();
+        }
+        return;
+    }
+
+    // Unrecognized system command (@) -> open help reference instead of searching Google
+    if (trigger.startsWith('@')) {
+        if (isFromPopup) closeSearchPopup();
+        clearInputs();
+        openHelpModal();
+        return;
+    }
+
+    // Custom search commands (!)
+    if (currentSettings.enableCommands !== false && Array.isArray(currentCustomCommands)) {
+        const custom = currentCustomCommands.find(c => c && c.cmd && c.cmd.toLowerCase() === trigger);
+        if (custom && custom.url) {
+            if (isFromPopup) closeSearchPopup();
+            clearInputs();
+            if (query) {
+                openDestination(custom.url + encodeURIComponent(query));
+            } else {
+                openDestination(custom.url.split('?')[0]);
             }
+            return;
         }
     }
 
-    // Default: Regular Search
-    const engineUrl = getEngines()[currentSettings.engine] || getEngines().google;
-    doSearch(engineUrl + encodeURIComponent(v));
+    // Default: Web Search
+    if (isFromPopup) closeSearchPopup();
+    clearInputs();
+    executeSearch(input);
 }
 
-function renderSuggestions(list) {
-    if (list.length === 0) { suggestions.style.display = "none"; return; }
-    suggestions.replaceChildren();
-    list.slice(0, 6).forEach(item => {
+function clearInputs() {
+    if (cmdInput) cmdInput.value = '';
+    if (popupCmdInput) popupCmdInput.value = '';
+}
+
+// --- SUGGESTIONS ---
+let suggestionDebounceTimer = null;
+let currentJsonpScript = null;
+
+function getActiveTargetBox() {
+    if (isPopupSearchActive && popupSuggestionsBox) {
+        return { box: popupSuggestionsBox, input: popupCmdInput };
+    }
+    return { box: suggestionsBox, input: cmdInput };
+}
+
+function fetchGoogleSuggestions(query) {
+    if (!currentSettings.suggestions || query.length < 2) {
+        closeSuggestions();
+        return;
+    }
+
+    clearTimeout(suggestionDebounceTimer);
+    suggestionDebounceTimer = setTimeout(() => {
+        if (suggestionFetchController) {
+            suggestionFetchController.abort();
+        }
+        suggestionFetchController = new AbortController();
+
+        fetch(`https://suggestqueries.google.com/complete/search?client=firefox&q=${encodeURIComponent(query)}`, {
+            signal: suggestionFetchController.signal
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Fetch error: " + res.status);
+            return res.json();
+        })
+        .then(data => {
+            const results = data[1] || [];
+            renderSuggestions(results.slice(0, 5).map(item => ({ text: item, value: item })));
+        })
+        .catch(err => {
+            if (err.name === 'AbortError') return;
+            // Cleanly close suggestions on network failure, never violate MV3 CSP
+            closeSuggestions();
+        });
+    }, 150);
+}
+
+function renderSuggestions(items) {
+    const { box, input } = getActiveTargetBox();
+    if (!box || !items || items.length === 0) {
+        closeSuggestions();
+        return;
+    }
+
+    box.innerHTML = '';
+    items.forEach((item) => {
         const div = document.createElement('div');
         div.className = 'suggestion';
-        div.dataset.cmd = item.value;
-        div.textContent = item.text;
-        const span = document.createElement('span');
-        span.style.opacity = "0.5";
-        span.style.marginLeft = "8px";
-        span.textContent = `— ${item.desc}`;
-        div.appendChild(span);
-        suggestions.appendChild(div);
-    });
-    suggestions.style.display = "block";
-}
+        div.setAttribute('role', 'option');
+        div.dataset.value = item.value;
 
-function highlightSuggestion(elements) {
-    elements.forEach(el => el.classList.remove('selected'));
-    if (selectedSuggestionIndex >= 0) elements[selectedSuggestionIndex].classList.add('selected');
-}
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = item.text;
+        div.appendChild(labelSpan);
 
-// --- TASKS ---
-function renderTasks() {
-    const defaultTasks = [
-        { text: "Sleep", done: true },
-        { text: "Subscribe to SidDoesTech", done: true }
-    ];
-    const t = JSON.parse(localStorage.tasks || JSON.stringify(defaultTasks));
-    tasks.replaceChildren();
-    t.forEach((task, i) => {
-        const item = document.createElement('div');
-        item.className = 'task-item';
-        item.dataset.index = i;
-
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        if (task.done) cb.checked = true;
-
-        const span = document.createElement('span');
-        span.textContent = task.text;
-        if (task.done) span.className = 'task-done';
-
-        item.appendChild(cb);
-        item.appendChild(span);
-        tasks.appendChild(item);
-    });
-
-    // Add event listeners
-    document.querySelectorAll('.task-item').forEach(item => {
-        const i = item.dataset.index;
-        item.addEventListener('contextmenu', e => deleteTask(e, i));
-        item.querySelector('input').addEventListener('click', () => toggleTask(i));
-    });
-}
-
-function deleteTask(e, i) {
-    e.preventDefault();
-    const t = JSON.parse(localStorage.tasks);
-    t.splice(i, 1);
-    localStorage.tasks = JSON.stringify(t);
-    renderTasks();
-}
-
-if (newTask) {
-    newTask.addEventListener('keydown', e => {
-        if (e.key === "Enter") {
-            const t = JSON.parse(localStorage.tasks || "[]");
-            t.push({ text: newTask.value, done: false });
-            localStorage.tasks = JSON.stringify(t);
-            newTask.value = "";
-            renderTasks();
+        if (item.desc) {
+            const descSpan = document.createElement('span');
+            descSpan.className = 'sugg-desc';
+            descSpan.textContent = item.desc;
+            div.appendChild(descSpan);
         }
+
+        div.addEventListener('click', () => {
+            const val = item.value;
+            const isPopup = Boolean(isPopupSearchActive && popupSuggestionsBox);
+            if (val.startsWith('!')) {
+                input.value = val + " ";
+                input.focus();
+                closeSuggestions();
+            } else if (val.startsWith('@')) {
+                closeSuggestions();
+                handleCommandSubmit(val, isPopup);
+            } else {
+                input.value = val;
+                closeSuggestions();
+                executeSearch(val);
+            }
+        });
+
+        box.appendChild(div);
+    });
+
+    box.style.display = 'block';
+    selectedSuggestionIndex = -1;
+}
+
+function closeSuggestions() {
+    if (suggestionsBox) {
+        suggestionsBox.style.display = 'none';
+        suggestionsBox.innerHTML = '';
+    }
+    if (popupSuggestionsBox) {
+        popupSuggestionsBox.style.display = 'none';
+        popupSuggestionsBox.innerHTML = '';
+    }
+    selectedSuggestionIndex = -1;
+}
+
+function updateSuggestionSelection(elements) {
+    elements.forEach((el, idx) => {
+        el.classList.toggle('selected', idx === selectedSuggestionIndex);
     });
 }
 
-function toggleTask(i) {
-    const t = JSON.parse(localStorage.tasks);
-    t[i].done = !t[i].done;
-    localStorage.tasks = JSON.stringify(t);
-    renderTasks();
+// --- CLOCK & DATE ---
+function updateClock() {
+    if (currentSettings.mode === 'ascii-only') return;
+
+    const now = new Date();
+    let hours = now.getHours();
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const seconds = currentSettings.clockSeconds ? ":" + now.getSeconds().toString().padStart(2, '0') : "";
+
+    let timeText = "";
+    if (currentSettings.clock24h) {
+        timeText = `${hours.toString().padStart(2, '0')}:${minutes}${seconds}`;
+    } else {
+        const ampm = hours >= 12 ? ' PM' : ' AM';
+        hours = hours % 12 || 12;
+        timeText = `${hours.toString().padStart(2, '0')}:${minutes}${seconds}${ampm}`;
+    }
+
+    if (clockDisplay) clockDisplay.textContent = timeText;
+
+    if (dateDisplay) {
+        if (currentSettings.clockDate) {
+            const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+            dateDisplay.textContent = now.toLocaleDateString(undefined, options);
+            dateDisplay.style.display = 'block';
+        } else {
+            dateDisplay.style.display = 'none';
+        }
+    }
 }
 
-// --- NOTES ---
-if (memo) {
-    memo.value = localStorage.memo || "I use Debian btw...";
-    memo.addEventListener('input', () => localStorage.memo = memo.value);
+// --- ASCII HERO RENDERING ---
+function renderAsciiHero() {
+    if (!asciiArtDisplay) return;
+
+    // In ASCII Only Mode, hero is strictly displayed
+    if (currentSettings.mode === 'ascii-only') {
+        asciiArtDisplay.style.display = 'block';
+        const customArt = localStorage.getItem('customAscii');
+        asciiArtDisplay.textContent = customArt || asciiPresets.default;
+        return;
+    }
+
+    // Standard Mode toggle
+    if (!currentSettings.ascii) {
+        asciiArtDisplay.style.display = 'none';
+        return;
+    }
+
+    asciiArtDisplay.style.display = 'block';
+    const customArt = localStorage.getItem('customAscii');
+    asciiArtDisplay.textContent = customArt || asciiPresets.default;
 }
 
-// --- SETTINGS & CONFIGS ---
-function renderHelp() {
-    const helpContent = document.getElementById('help-content');
-    helpContent.replaceChildren();
+// --- QUICK LINKS RENDERING ---
+function renderQuickLinks() {
+    if (!quickLinksNav) return;
+    if (currentSettings.mode === 'ascii-only' || !currentSettings.showQuickLinks || !currentQuickLinks || currentQuickLinks.length === 0) {
+        quickLinksNav.style.display = 'none';
+        return;
+    }
 
-    const addSection = (title, commands) => {
-        const head = document.createElement('div');
-        head.className = 'modal-section-title';
-        head.textContent = `[ ${title} ]`;
-        if (title !== 'SYSTEM') head.style.marginTop = '20px';
-        helpContent.appendChild(head);
+    quickLinksNav.innerHTML = '';
+    currentQuickLinks.forEach(link => {
+        const a = document.createElement('a');
+        a.className = 'quick-link-item';
+        a.href = link.url;
+        a.textContent = link.title;
+        if (currentSettings.newtab) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+        }
+        quickLinksNav.appendChild(a);
+    });
+    quickLinksNav.style.display = 'flex';
+}
 
-        commands.forEach(c => {
-            const row = document.createElement('div');
-            row.className = 'modal-row';
-            const key = document.createElement('div');
-            key.className = 'cmd-key';
-            key.textContent = c.cmd;
-            row.appendChild(key);
-            row.appendChild(document.createTextNode(` ${c.desc}`));
-            helpContent.appendChild(row);
-        });
+// --- QUICK ACCESS: SPEED DIAL RENDERING ---
+function saveQAItems() {
+    setSafeStorage('quickAccessItems', currentQAItems);
+}
+
+function getHomepageItems() {
+    return currentQAItems
+        .filter(item => item.onHomepage && !item.parentFolder)
+        .sort((a, b) => a.homepageOrder - b.homepageOrder)
+        .slice(0, 5);
+}
+
+function getNonHomepageTopLevel() {
+    return currentQAItems
+        .filter(item => !item.onHomepage && !item.parentFolder)
+        .sort((a, b) => a.order - b.order);
+}
+
+function getTopLevelItems() {
+    return currentQAItems
+        .filter(item => !item.parentFolder)
+        .sort((a, b) => a.order - b.order);
+}
+
+function getFolderChildren(folderId) {
+    return currentQAItems
+        .filter(item => item.parentFolder === folderId)
+        .sort((a, b) => a.order - b.order);
+}
+
+function getAllFolders() {
+    return currentQAItems
+        .filter(item => item.type === 'folder')
+        .sort((a, b) => a.order - b.order);
+}
+
+function populateTileIcon(container, item) {
+    container.innerHTML = '';
+    if (item.customIcon) {
+        const mask = document.createElement('span');
+        mask.className = 'speed-dial-custom-icon';
+        mask.style.webkitMaskImage = `url("${item.customIcon}")`;
+        mask.style.maskImage = `url("${item.customIcon}")`;
+        mask.setAttribute('aria-hidden', 'true');
+        container.appendChild(mask);
+    } else {
+        container.textContent = getItemLetter(item.name);
+    }
+}
+
+function createSpeedDialElement(item, clickHandler, inPanel = false) {
+    const el = document.createElement('div');
+    el.className = 'speed-dial-item' + (item.type === 'folder' ? ' is-folder' : '');
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `${item.name} (${item.type})`);
+    el.setAttribute('title', item.name);
+    el.dataset.qaId = item.id;
+
+    const style = currentSettings.quickAccessStyle || 'letter';
+
+    if (inPanel) {
+        // Inside More / Folder panels, show compact tile + clean text label
+        const tile = document.createElement('div');
+        tile.className = `speed-dial-tile ${item.type === 'folder' ? 'icon-folder' : 'icon-website'}`;
+        populateTileIcon(tile, item);
+
+        const label = document.createElement('span');
+        label.className = 'speed-dial-more-label';
+        label.textContent = item.name;
+
+        el.appendChild(tile);
+        el.appendChild(label);
+    } else if (style === 'name') {
+        // Style C: Minimal name only — no square tile, no duplicate label
+        const nameLink = document.createElement('span');
+        nameLink.className = 'speed-dial-name-link';
+        nameLink.textContent = item.type === 'folder' ? `${item.name}/` : item.name;
+        el.appendChild(nameLink);
+    } else {
+        // Style A (letter) & Style B (custom icon): compact tile, optional name label
+        const tile = document.createElement('div');
+        tile.className = `speed-dial-tile ${item.type === 'folder' ? 'icon-folder' : 'icon-website'}`;
+        populateTileIcon(tile, item);
+        el.appendChild(tile);
+
+        if (currentSettings.showQuickAccessLabels) {
+            const tileLabel = document.createElement('span');
+            tileLabel.className = 'speed-dial-tile-label';
+            tileLabel.textContent = item.name;
+            el.appendChild(tileLabel);
+        }
+    }
+
+    const handler = (e) => {
+        e.preventDefault();
+        if (clickHandler) {
+            clickHandler(item);
+        } else if (item.type === 'folder') {
+            openSpeedDialFolder(item);
+        } else if (item.type === 'website' && item.url) {
+            openDestination(item.url);
+        }
     };
 
-    addSection('SYSTEM', baseCommands);
-    addSection('SEARCH', customCommands);
+    el.addEventListener('click', handler);
+    el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handler(e);
+        }
+    });
+
+    return el;
 }
 
-function openCommandManager() {
-    const list = document.getElementById('cm-list');
-    list.replaceChildren();
-    customCommands.forEach((c, i) => {
-        const item = document.createElement('div');
-        item.className = 'cmd-list-item';
+function renderSpeedDial() {
+    const grid = document.getElementById('speed-dial-grid');
+    const speedDial = document.getElementById('speed-dial');
+    if (!grid || !speedDial) return;
+
+    // Hide in ASCII-only mode or when Quick Links Row is toggled off
+    if (currentSettings.mode === 'ascii-only' || !currentSettings.showQuickLinks) {
+        speedDial.style.display = 'none';
+        return;
+    }
+
+    const homepageItems = getHomepageItems();
+    const overflowItems = getNonHomepageTopLevel();
+
+    // If no items at all, hide the speed dial entirely
+    if (homepageItems.length === 0 && overflowItems.length === 0) {
+        speedDial.style.display = 'none';
+        return;
+    }
+
+    if (homepageItems.length === 0) {
+        speedDial.style.display = 'none';
+        return;
+    }
+
+    speedDial.style.display = 'block';
+    grid.innerHTML = '';
+
+    // Render homepage items (max 5)
+    homepageItems.forEach(item => {
+        grid.appendChild(createSpeedDialElement(item, null, false));
+    });
+
+    // Add More button if there are overflow items
+    if (overflowItems.length > 0) {
+        const moreBtn = document.createElement('button');
+        const style = currentSettings.quickAccessStyle || 'letter';
+        moreBtn.className = 'speed-dial-more-btn' + (style === 'name' ? ' name-style' : '');
+        moreBtn.tabIndex = 0;
+        moreBtn.setAttribute('aria-label', `More shortcuts (${overflowItems.length} more)`);
+        moreBtn.setAttribute('title', `More shortcuts (${overflowItems.length} more)`);
+
+        if (style === 'name') {
+            moreBtn.textContent = '… more';
+        } else {
+            moreBtn.textContent = '…';
+        }
+
+        moreBtn.addEventListener('click', () => toggleMorePanel());
+        grid.appendChild(moreBtn);
+    }
+}
+
+function toggleMorePanel() {
+    const panel = document.getElementById('speed-dial-more-panel');
+    if (!panel) return;
+
+    if (panel.style.display === 'none' || !panel.style.display) {
+        openMorePanel();
+    } else {
+        closeMorePanel();
+    }
+}
+
+function openMorePanel() {
+    closeFolderPanel();
+    const panel = document.getElementById('speed-dial-more-panel');
+    const grid = document.getElementById('speed-dial-more-grid');
+    if (!panel || !grid) return;
+
+    const overflowItems = getNonHomepageTopLevel();
+    grid.innerHTML = '';
+
+    if (overflowItems.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'speed-dial-empty';
+        empty.textContent = 'No additional shortcuts';
+        grid.appendChild(empty);
+    } else {
+        overflowItems.forEach(item => {
+            grid.appendChild(createSpeedDialElement(item, null, true));
+        });
+        attachPanelKeyboardNav(grid, panel);
+    }
+
+    panel.style.display = 'block';
+    // Focus first item
+    requestAnimationFrame(() => {
+        const first = grid.querySelector('.speed-dial-item');
+        if (first) first.focus();
+    });
+}
+
+function closeMorePanel() {
+    const panel = document.getElementById('speed-dial-more-panel');
+    if (panel) panel.style.display = 'none';
+}
+
+function openSpeedDialFolder(folder) {
+    closeMorePanel();
+    const panel = document.getElementById('speed-dial-folder-panel');
+    const grid = document.getElementById('speed-dial-folder-grid');
+    const titleEl = document.getElementById('speed-dial-folder-title');
+    if (!panel || !grid) return;
+
+    if (titleEl) titleEl.textContent = folder.name;
+
+    const children = getFolderChildren(folder.id);
+    grid.innerHTML = '';
+
+    if (children.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'speed-dial-empty';
+        empty.textContent = 'This folder is empty';
+        grid.appendChild(empty);
+    } else {
+        children.forEach(item => {
+            grid.appendChild(createSpeedDialElement(item, null, true));
+        });
+        attachPanelKeyboardNav(grid, panel);
+    }
+
+    panel.style.display = 'block';
+    // Focus first item
+    requestAnimationFrame(() => {
+        const first = grid.querySelector('.speed-dial-item');
+        if (first) first.focus();
+    });
+}
+
+function closeFolderPanel() {
+    const panel = document.getElementById('speed-dial-folder-panel');
+    if (panel) panel.style.display = 'none';
+}
+
+/**
+ * Attaches arrow-key + Escape keyboard navigation to a panel grid.
+ * Columns are computed dynamically from the grid layout.
+ */
+function attachPanelKeyboardNav(grid, panel) {
+    // Remove any previously attached listener to avoid duplicates
+    if (grid._panelKeyHandler) {
+        grid.removeEventListener('keydown', grid._panelKeyHandler);
+    }
+
+    grid._panelKeyHandler = function(e) {
+        const items = Array.from(grid.querySelectorAll('.speed-dial-item'));
+        if (items.length === 0) return;
+
+        const current = document.activeElement;
+        const idx = items.indexOf(current);
+
+        // Compute columns from grid layout
+        let cols = 1;
+        if (items.length > 1) {
+            const firstTop = items[0].getBoundingClientRect().top;
+            cols = items.filter(el => el.getBoundingClientRect().top === firstTop).length || 1;
+        }
+
+        let next = -1;
+
+        if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            next = idx + 1;
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            next = idx - 1;
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            next = idx + cols;
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            next = idx - cols;
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            if (panel) panel.style.display = 'none';
+            return;
+        } else {
+            return;
+        }
+
+        if (next >= 0 && next < items.length) {
+            items[next].focus();
+            // Scroll into view if needed
+            items[next].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+    };
+
+    grid.addEventListener('keydown', grid._panelKeyHandler);
+}
+
+// --- QUICK ACCESS: POPUP RENDERING (for @q / @f commands) ---
+let qaPopupSelectedIndex = -1;
+let isQAPopupActive = false;
+
+function openQAPopup(filterQuery, foldersOnly) {
+    const resultsBox = document.getElementById('popup-qa-results');
+    if (!resultsBox) return;
+
+    isQAPopupActive = true;
+    qaPopupSelectedIndex = -1;
+    closeSuggestions(); // close normal suggestions
+
+    let items;
+    if (foldersOnly) {
+        items = getAllFolders();
+    } else {
+        items = getTopLevelItems();
+    }
+
+    // Apply filter if provided
+    if (filterQuery && filterQuery.trim()) {
+        const q = filterQuery.trim().toLowerCase();
+        if (q === 'more') {
+            items = getNonHomepageTopLevel();
+        } else {
+            // Search all items (including children) by name
+            items = currentQAItems.filter(item => {
+                return item.name.toLowerCase().includes(q) ||
+                    (item.url && item.url.toLowerCase().includes(q));
+            });
+        }
+    }
+
+    renderQAPopupItems(resultsBox, items);
+}
+
+function renderQAPopupItems(container, items) {
+    container.innerHTML = '';
+
+    if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'speed-dial-empty';
+        empty.textContent = 'No matching items found';
+        container.appendChild(empty);
+        container.style.display = 'block';
+        return;
+    }
+
+    items.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'popup-qa-item';
+        row.tabIndex = -1;
+        row.dataset.qaId = item.id;
+        row.dataset.qaIdx = idx;
+
+        const icon = document.createElement('div');
+        icon.className = `popup-qa-icon ${item.type === 'folder' ? 'icon-folder' : 'icon-website'}`;
+        populateTileIcon(icon, item);
 
         const info = document.createElement('div');
-        info.className = 'cmd-info';
-        const strong = document.createElement('strong');
-        strong.textContent = c.cmd;
-        const span = document.createElement('span');
-        span.textContent = c.desc;
-        info.appendChild(strong);
-        info.appendChild(span);
+        info.className = 'popup-qa-info';
 
-        const btn = document.createElement('button');
-        btn.className = 'mini-btn reset-btn';
-        btn.dataset.index = i;
-        btn.textContent = 'Delete';
+        const name = document.createElement('div');
+        name.className = 'popup-qa-name';
+        name.textContent = item.name;
 
-        item.appendChild(info);
-        item.appendChild(btn);
-        list.appendChild(item);
+        const detail = document.createElement('div');
+        detail.className = 'popup-qa-detail';
+        if (item.type === 'folder') {
+            const childCount = getFolderChildren(item.id).length;
+            detail.textContent = `${childCount} item${childCount !== 1 ? 's' : ''}`;
+        } else {
+            detail.textContent = item.url || '';
+        }
+
+        info.appendChild(name);
+        info.appendChild(detail);
+
+        const typeBadge = document.createElement('span');
+        typeBadge.className = 'popup-qa-type';
+        typeBadge.textContent = item.type === 'folder' ? 'folder' : 'site';
+
+        row.appendChild(icon);
+        row.appendChild(info);
+        row.appendChild(typeBadge);
+
+        row.addEventListener('click', () => activateQAPopupItem(item));
+        container.appendChild(row);
     });
 
-    list.querySelectorAll('.reset-btn').forEach(btn => {
-        btn.addEventListener('click', () => deleteCustomCommand(btn.dataset.index));
-    });
-
-    document.getElementById('cm-prefix').value = "";
-    document.getElementById('cm-desc').value = "";
-    document.getElementById('cm-url').value = "";
-
-    document.getElementById('backdrop').style.display = 'block';
-    document.getElementById('command-manager-modal').style.display = 'block';
+    container.style.display = 'block';
 }
 
-function addCustomCommand() {
-    const cmdVal = document.getElementById('cm-prefix').value.trim();
-    const desc = document.getElementById('cm-desc').value.trim();
-    const url = document.getElementById('cm-url').value.trim();
-
-    if (!cmdVal || !desc || !url) { alert("Fill all fields"); return; }
-    if (!cmdVal.startsWith("!")) { alert("Prefix must start with !"); return; }
-
-    customCommands.push({ cmd: cmdVal, desc: desc, url: url });
-    localStorage.customCommands = JSON.stringify(customCommands);
-    renderHelp();
-    openCommandManager();
-}
-
-function deleteCustomCommand(i) {
-    if (!confirm("Delete command?")) return;
-    customCommands.splice(i, 1);
-    localStorage.customCommands = JSON.stringify(customCommands);
-    renderHelp();
-    openCommandManager();
-}
-
-function renderLinks() {
-    const linksConfig = localStorage.links ? JSON.parse(localStorage.links) : defaultLinks;
-    const navContent = document.getElementById('nav-content');
-    navContent.replaceChildren();
-    linksConfig.forEach((section, sIdx) => {
-        const h3 = document.createElement('h3');
-        h3.textContent = section.category;
-        navContent.appendChild(h3);
-
-        section.links.forEach((l, lIdx) => {
-            const container = document.createElement('div');
-            container.className = 'sidebar-link-container';
-            const a = document.createElement('a');
-            a.href = l.url;
-            a.textContent = l.name;
-            const span = document.createElement('span');
-            span.className = 'del-link';
-            span.dataset.sidx = sIdx;
-            span.dataset.lidx = lIdx;
-            span.textContent = '×';
-            container.appendChild(a);
-            container.appendChild(span);
-            navContent.appendChild(container);
-        });
-    });
-
-    document.querySelectorAll('.del-link').forEach(el => {
-        el.addEventListener('click', () => deleteLink(el.dataset.sidx, el.dataset.lidx));
-    });
-
-    document.getElementById('links-editor').value = JSON.stringify(linksConfig, null, 2);
-    document.getElementById('commands-editor').value = JSON.stringify(customCommands, null, 2);
-}
-
-function deleteLink(sIdx, lIdx) {
-    if (!confirm("Remove this link?")) return;
-    const linksConfig = JSON.parse(localStorage.links || JSON.stringify(defaultLinks));
-    linksConfig[sIdx].links.splice(lIdx, 1);
-    if (linksConfig[sIdx].links.length === 0) linksConfig.splice(sIdx, 1);
-    localStorage.links = JSON.stringify(linksConfig);
-    renderLinks();
-}
-
-function openAddLinkModal() {
-    const linksConfig = localStorage.links ? JSON.parse(localStorage.links) : defaultLinks;
-    const catSelect = document.getElementById('al-category');
-    catSelect.replaceChildren();
-    linksConfig.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s.category;
-        opt.textContent = s.category;
-        catSelect.appendChild(opt);
-    });
-    const newCatOpt = document.createElement('option');
-    newCatOpt.value = 'NEW_CATEGORY';
-    newCatOpt.textContent = '+ Create New Category';
-    catSelect.appendChild(newCatOpt);
-
-    document.getElementById('al-name').value = "";
-    document.getElementById('al-url').value = "";
-    document.getElementById('new-cat-row').style.display = "none";
-
-    document.getElementById('backdrop').style.display = 'block';
-    document.getElementById('add-link-modal').style.display = 'block';
-}
-
-function checkNewCategory() {
-    const val = document.getElementById('al-category').value;
-    document.getElementById('new-cat-row').style.display = (val === 'NEW_CATEGORY') ? 'flex' : 'none';
-}
-
-function addSidebarLink() {
-    const name = document.getElementById('al-name').value.trim();
-    let url = document.getElementById('al-url').value.trim();
-    let category = document.getElementById('al-category').value;
-
-    if (category === 'NEW_CATEGORY') {
-        category = document.getElementById('al-new-category').value.trim();
+function activateQAPopupItem(item) {
+    if (item.type === 'folder') {
+        // Show folder contents in the popup
+        const children = getFolderChildren(item.id);
+        const resultsBox = document.getElementById('popup-qa-results');
+        if (resultsBox) {
+            qaPopupSelectedIndex = -1;
+            renderQAPopupItems(resultsBox, children);
+        }
+    } else if (item.type === 'website' && item.url) {
+        closeQAPopup();
+        closeSearchPopup();
+        openDestination(item.url);
     }
+}
 
-    if (!name || !url || !category) { alert("Please fill all fields"); return; }
-    if (!url.startsWith('http')) url = 'https://' + url;
-
-    const linksConfig = localStorage.links ? JSON.parse(localStorage.links) : defaultLinks;
-    let section = linksConfig.find(s => s.category === category);
-
-    if (!section) {
-        section = { category: category, links: [] };
-        linksConfig.push(section);
+function closeQAPopup() {
+    const resultsBox = document.getElementById('popup-qa-results');
+    if (resultsBox) {
+        resultsBox.style.display = 'none';
+        resultsBox.innerHTML = '';
     }
-
-    section.links.push({ name: name, url: url });
-    localStorage.links = JSON.stringify(linksConfig);
-    renderLinks();
-    closeModals();
+    isQAPopupActive = false;
+    qaPopupSelectedIndex = -1;
 }
 
-function saveAllConfigs() {
-    try {
-        const links = JSON.parse(document.getElementById('links-editor').value);
-        const commands = JSON.parse(document.getElementById('commands-editor').value);
-        localStorage.links = JSON.stringify(links);
-        localStorage.customCommands = JSON.stringify(commands);
-        customCommands = commands;
-        renderLinks();
-        alert("Configs saved!");
-    } catch (e) { alert("Invalid JSON format!"); }
-}
+function navigateQAPopup(direction) {
+    const resultsBox = document.getElementById('popup-qa-results');
+    if (!resultsBox) return;
+    const items = resultsBox.querySelectorAll('.popup-qa-item');
+    if (items.length === 0) return;
 
-// --- TIMER ---
-let timerSeconds = 1500;
-let timerInterval = null;
-function toggleTimer() {
-    const btn = document.getElementById('timer-toggle');
-    if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        btn.innerText = "START";
+    if (direction === 'down') {
+        qaPopupSelectedIndex = (qaPopupSelectedIndex + 1) % items.length;
     } else {
-        timerInterval = setInterval(() => {
-            if (timerSeconds > 0) {
-                timerSeconds--;
-                updateTimerDisplay();
-            } else {
-                clearInterval(timerInterval);
-                timerInterval = null;
-                btn.innerText = "START";
-                alert("Timer finished!");
+        qaPopupSelectedIndex = (qaPopupSelectedIndex - 1 + items.length) % items.length;
+    }
+
+    items.forEach((el, idx) => {
+        el.classList.toggle('selected', idx === qaPopupSelectedIndex);
+    });
+
+    // Scroll into view
+    if (items[qaPopupSelectedIndex]) {
+        items[qaPopupSelectedIndex].scrollIntoView({ block: 'nearest' });
+    }
+}
+
+function selectQAPopupItem() {
+    const resultsBox = document.getElementById('popup-qa-results');
+    if (!resultsBox) return false;
+    const items = resultsBox.querySelectorAll('.popup-qa-item');
+    if (qaPopupSelectedIndex >= 0 && items[qaPopupSelectedIndex]) {
+        const id = items[qaPopupSelectedIndex].dataset.qaId;
+        const item = currentQAItems.find(i => i.id === id);
+        if (item) {
+            activateQAPopupItem(item);
+            return true;
+        }
+    }
+    return false;
+}
+
+// --- MODALS & DIALOGS ---
+function openModal(modalId) {
+    closeSuggestions();
+    if (backdrop) backdrop.style.display = 'block';
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.style.display = 'block';
+        const firstInput = modal.querySelector('input:not([type="hidden"]), select, textarea, button');
+        if (firstInput) firstInput.focus();
+    }
+}
+
+function closeAllModals() {
+    if (backdrop) backdrop.style.display = 'none';
+    document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+    enforceFocus();
+}
+
+function openHelpModal() {
+    const container = document.getElementById('help-content');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const createSection = (title, items) => {
+        const h5 = document.createElement('div');
+        h5.className = 'help-section-title';
+        h5.textContent = `[ ${title} ]`;
+        container.appendChild(h5);
+
+        items.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'help-row';
+            const k = document.createElement('span');
+            k.className = 'help-row-key';
+            k.textContent = item.cmd || item.key;
+            const desc = document.createElement('span');
+            desc.textContent = item.desc;
+            row.appendChild(k);
+            row.appendChild(desc);
+
+            if (item.cmd) {
+                row.style.cursor = 'pointer';
+                row.setAttribute('title', `Click to run ${item.cmd}`);
+                row.addEventListener('click', () => {
+                    closeAllModals();
+                    handleCommandSubmit(item.cmd, false);
+                });
             }
-        }, 1000);
-        btn.innerText = "STOP";
-    }
-}
-function resetTimer() {
-    clearInterval(timerInterval);
-    timerInterval = null;
-    timerSeconds = 1500;
-    updateTimerDisplay();
-    document.getElementById('timer-toggle').innerText = "START";
-}
-function updateTimerDisplay() {
-    const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
-    const s = (timerSeconds % 60).toString().padStart(2, '0');
-    document.getElementById('timer-display').innerText = `${m}:${s}`;
-}
 
-// --- SYSTEM STATS ---
-setInterval(() => {
-    if (!currentSettings.showSystem) return;
-    const cpu = document.getElementById('sys-cpu');
-    const ram = document.getElementById('sys-ram');
-    if (cpu) cpu.innerText = Math.floor(Math.random() * 20 + 5) + "%";
-    if (ram) ram.innerText = (Math.random() * 1 + 3.5).toFixed(1) + "gb";
-}, 3000);
-
-function loadSettings() {
-    // Basic settings check
-    if (!currentSettings || typeof currentSettings !== 'object') {
-        currentSettings = Object.assign({}, defaultSettings);
-    }
-
-    // Always use default minimalism mode initially to avoid getting stuck
-    currentSettings.minimalismMode = 0;
-    currentSettings.sidebar = true;
-    currentSettings.widgets = true;
-    
-    // Safety check for UI elements
-    const setVal = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.value = val;
-    };
-    const setChecked = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.checked = val;
+            container.appendChild(row);
+        });
     };
 
-    setVal('setting-theme', currentSettings.theme);
-    setVal('setting-font', currentSettings.font);
-    setVal('setting-density', currentSettings.density || 'normal');
-    setChecked('toggle-ascii', currentSettings.ascii);
-    setVal('setting-animations', currentSettings.animations || 'on');
-    setVal('setting-time-format', currentSettings.clock24h ? '24h' : '12h');
-    setVal('setting-alignment', currentSettings.alignment || 'center');
-    setChecked('toggle-seconds', currentSettings.clockSeconds);
-    setChecked('toggle-date', currentSettings.clockDate);
-    setVal('setting-engine', currentSettings.engine);
-    setChecked('toggle-suggestions', currentSettings.suggestions);
-    setVal('setting-target', currentSettings.newtab ? 'new' : 'current');
+    createSection('NAVIGATION SHORTCUTS', [
+        { key: "Ctrl + K / /", desc: "Open floating search popup or focus search" },
+        { key: "Ctrl + ,", desc: "Open dedicated Preferences page" },
+        { key: "ESC", desc: "Close popup, modals, or dismiss suggestions" },
+        { key: "↑ / ↓", desc: "Navigate suggestions" }
+    ]);
 
-    setChecked('w-toggle-sidebar', currentSettings.sidebar);
-    setChecked('w-toggle-widgets', currentSettings.widgets);
-    setChecked('w-toggle-ascii', currentSettings.ascii);
-    setChecked('w-toggle-tasks', currentSettings.showTasks !== false);
-    setChecked('w-toggle-notes', currentSettings.showNotes !== false);
-    setChecked('w-toggle-timer', currentSettings.showTimer !== false);
-    setChecked('w-toggle-weather', currentSettings.showWeather !== false);
-    setChecked('w-toggle-media', currentSettings.showMedia !== false);
-    setChecked('w-toggle-system', currentSettings.showSystem !== false);
-    setChecked('w-toggle-visualizer', currentSettings.showVisualizer !== false);
-    setChecked('w-toggle-bg-opt', currentSettings.backgroundOptimization !== false);
+    createSection('SYSTEM COMMANDS (@)', baseSystemCommands);
+    createSection('SEARCH COMMANDS (!)', currentCustomCommands);
 
-    setChecked('toggle-enable-commands', currentSettings.enableCommands !== false);
-    setChecked('toggle-shortcuts', currentSettings.shortcuts !== false);
-    setChecked('toggle-focus', currentSettings.focusMode === true);
-    
-    applySettings();
+    openModal('help-modal');
 }
 
-function updateSettings() {
-    currentSettings.theme = document.getElementById('setting-theme').value;
-    currentSettings.font = document.getElementById('setting-font').value;
-    currentSettings.density = document.getElementById('setting-density').value;
-    currentSettings.ascii = document.getElementById('toggle-ascii').checked || document.getElementById('w-toggle-ascii').checked;
-    currentSettings.animations = document.getElementById('setting-animations').value;
-    currentSettings.clock24h = document.getElementById('setting-time-format').value === '24h';
-    currentSettings.alignment = document.getElementById('setting-alignment').value;
-    currentSettings.clockSeconds = document.getElementById('toggle-seconds').checked;
-    currentSettings.clockDate = document.getElementById('toggle-date').checked;
-    currentSettings.engine = document.getElementById('setting-engine').value;
-    currentSettings.suggestions = document.getElementById('toggle-suggestions').checked;
-    currentSettings.newtab = document.getElementById('setting-target').value === 'new';
+function openAsciiModal() {
+    const ta = document.getElementById('ascii-editor-textarea');
+    if (ta) {
+        ta.value = localStorage.getItem('customAscii') || asciiPresets.default;
+    }
+    const sizeDisplay = document.getElementById('ascii-size-display');
+    if (sizeDisplay) sizeDisplay.textContent = (currentSettings.asciiSize || 8) + 'px';
+    openModal('ascii-modal');
+    if (ta) {
+        setTimeout(() => ta.focus(), 60);
+    }
+}
 
-    currentSettings.sidebar = document.getElementById('w-toggle-sidebar').checked;
-    currentSettings.widgets = document.getElementById('w-toggle-widgets').checked;
-    currentSettings.showTasks = document.getElementById('w-toggle-tasks').checked;
-    currentSettings.showNotes = document.getElementById('w-toggle-notes').checked;
-    currentSettings.showTimer = document.getElementById('w-toggle-timer').checked;
-    currentSettings.showWeather = document.getElementById('w-toggle-weather').checked;
-    currentSettings.showMedia = document.getElementById('w-toggle-media').checked;
-    currentSettings.showSystem = document.getElementById('w-toggle-system').checked;
-    currentSettings.showVisualizer = document.getElementById('w-toggle-visualizer').checked;
-    currentSettings.backgroundOptimization = document.getElementById('w-toggle-bg-opt').checked;
+// --- SETTINGS APPLICATION ---
+function applySettings() {
+    const isAsciiOnly = currentSettings.mode === 'ascii-only';
+    
+    // Set classes on both body (for theme/font CSS rules) and html (for mode-hiding CSS rules)
+    const modeClass = currentSettings.mode || 'standard';
+    document.body.className = `theme-${currentSettings.theme} font-${currentSettings.font} density-${currentSettings.density} mode-${modeClass}`;
+    document.documentElement.className = `mode-${modeClass}`;
+    // Remove pre-paint background suppression style (no longer needed after real classes applied)
+    const prePaintStyle = document.getElementById('prepaint-bg');
+    if (prePaintStyle) prePaintStyle.remove();
+    document.documentElement.style.setProperty('--ascii-size', (currentSettings.asciiSize || 8) + 'px');
+    document.documentElement.style.setProperty('--transition-speed', currentSettings.animations === 'on' ? '0.15s' : '0s');
 
-    currentSettings.enableCommands = document.getElementById('toggle-enable-commands').checked;
-    currentSettings.shortcuts = document.getElementById('toggle-shortcuts').checked;
-    currentSettings.focusMode = document.getElementById('toggle-focus').checked;
-    const minToggle = document.getElementById('toggle-minimalium');
-    if (minToggle) {
-        if (minToggle.checked && currentSettings.minimalismMode === 0) {
-            currentSettings.minimalismMode = 1;
-        } else if (!minToggle.checked) {
-            currentSettings.minimalismMode = 0;
+    if (isAsciiOnly) {
+        // Mode 2: strictly ASCII artwork initially
+        if (searchContainer) searchContainer.style.display = 'none';
+        if (datetimeContainer) datetimeContainer.style.display = 'none';
+        if (quickLinksNav) quickLinksNav.style.display = 'none';
+        if (footerHints) footerHints.style.display = 'none';
+    } else {
+        // Mode 1: Standard Mode
+        if (searchContainer) {
+            searchContainer.style.display = currentSettings.showSearchBar ? 'block' : 'none';
+        }
+
+        if (datetimeContainer) {
+            const hasClock = Boolean(currentSettings.showClock);
+            const hasDate = Boolean(currentSettings.clockDate);
+            if (!hasClock && !hasDate) {
+                datetimeContainer.style.display = 'none';
+            } else {
+                datetimeContainer.style.display = 'flex';
+                if (clockDisplay) clockDisplay.style.display = hasClock ? 'block' : 'none';
+                if (dateDisplay) dateDisplay.style.display = hasDate ? 'block' : 'none';
+            }
+        }
+
+        renderSpeedDial();
+        renderQuickLinks();
+
+        if (footerHints) {
+            footerHints.style.display = currentSettings.showHelpBar ? 'flex' : 'none';
         }
     }
 
-    saveAndApplySettings();
+    renderAsciiHero();
+    updateClock();
 }
 
 function saveAndApplySettings() {
-    localStorage.settings = JSON.stringify(currentSettings);
+    setSafeStorage('settings', currentSettings);
     applySettings();
 }
 
-// Force reset all settings on load
-function forceResetSettings() {
-    currentSettings = Object.assign({}, defaultSettings);
-    localStorage.settings = JSON.stringify(currentSettings);
-    localStorage.removeItem('settings');
-}
+// Attach input handler to a search input
+function attachSearchInputHandler(inputEl, isPopup) {
+    if (!inputEl) return;
 
-// For testing - type resetSettings() in console to clear all stored data
-window.resetSettings = function() {
-    localStorage.clear();
-    location.reload();
-}
-
-function applySettings() {
-    // Base classes
-    const baseClasses = [
-        `theme-${currentSettings.theme}`,
-        `font-${currentSettings.font}`,
-        `density-${currentSettings.density}`,
-        `align-${currentSettings.alignment}`
-    ];
-    if (currentSettings.focusMode) baseClasses.push('focus-mode');
-    if (currentSettings.minimalismMode > 0) baseClasses.push('minimalium-active');
-    
-    document.body.className = baseClasses.join(' ');
-    
-    document.documentElement.style.setProperty('--transition-speed', currentSettings.animations === 'on' ? '0.2s' : '0s');
-    document.documentElement.style.setProperty('--ascii-size', (currentSettings.asciiSize || 8) + 'px');
-
-    const minMode = currentSettings.minimalismMode || 0;
-    
-    // Get elements
-    const leftNav = document.getElementById('left-nav');
-    const rightAside = document.getElementById('right-aside');
-    const clockEl = document.getElementById('clock');
-    const dateEl = document.getElementById('date');
-    const searchContainer = document.querySelector('.search-container');
-    const asciiEl = document.getElementById('ascii-art');
-    
-    // Set visibility based on mode
-    const setDisplay = (el, type) => { if (el) el.style.display = type; };
-
-    if (minMode === 0) {
-        // Normal - show all
-        setDisplay(leftNav, 'block');
-        setDisplay(rightAside, 'block');
-        setDisplay(clockEl, '');
-        setDisplay(dateEl, '');
-        setDisplay(searchContainer, '');
-        setDisplay(asciiEl, 'block');
-    } else if (minMode === 1) {
-        // Minimal - hide both sidebars + clock
-        setDisplay(leftNav, 'none');
-        setDisplay(rightAside, 'none');
-        setDisplay(clockEl, 'none');
-        setDisplay(dateEl, 'none');
-        setDisplay(searchContainer, '');
-        setDisplay(asciiEl, 'block');
-    } else if (minMode === 2) {
-        // Clock + Search - hide both sidebars
-        setDisplay(leftNav, 'none');
-        setDisplay(rightAside, 'none');
-        setDisplay(clockEl, '');
-        setDisplay(dateEl, '');
-        setDisplay(searchContainer, '');
-        setDisplay(asciiEl, 'block');
-    } else if (minMode === 3) {
-        // Art Only - hide everything
-        setDisplay(leftNav, 'none');
-        setDisplay(rightAside, 'none');
-        setDisplay(clockEl, 'none');
-        setDisplay(dateEl, 'none');
-        setDisplay(searchContainer, 'none');
-        setDisplay(asciiEl, 'block');
-    }
-    
-    // Show/hide widgets based on right sidebar visibility
-    const showWidgets = rightAside && rightAside.style.display !== 'none';
-    const setWidgetDisplay = (id, condition) => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = (showWidgets && condition) ? 'block' : 'none';
-    };
-
-    setWidgetDisplay('tasks-widget', currentSettings.showTasks !== false);
-    setWidgetDisplay('notes-widget', currentSettings.showNotes !== false);
-    setWidgetDisplay('timer-widget', currentSettings.showTimer !== false);
-    setWidgetDisplay('weather-widget', currentSettings.showWeather !== false);
-    setWidgetDisplay('media-widget', currentSettings.showMedia !== false);
-    setWidgetDisplay('system-widget', currentSettings.showSystem !== false);
-    setWidgetDisplay('visualizer-widget', currentSettings.showVisualizer !== false);
-    
-    if (currentSettings.showVisualizer && showWidgets) initVisualizer();
-}
-
-function resetSpecific(type) {
-    if (!confirm(`Reset ${type}?`)) return;
-    if (type === 'settings') { localStorage.removeItem('settings'); currentSettings = defaultSettings; }
-    if (type === 'tasks') localStorage.removeItem('tasks');
-    if (type === 'notes') localStorage.removeItem('memo');
-    if (type === 'ascii') localStorage.removeItem('customAscii');
-    location.reload();
-}
-
-// --- MINIMALIUM MANAGER ---
-function openMinimaliumManager() {
-    document.getElementById('backdrop').style.display = 'block';
-    document.getElementById('minimalium-modal').style.display = 'block';
-    applySettings(); // Refresh highlight on active mode
-}
-
-function setMinimaliumMode(mode) {
-    currentSettings.minimalismMode = mode;
-    saveAndApplySettings();
-    const minToggle = document.getElementById('toggle-minimalium');
-    if (minToggle) minToggle.checked = mode > 0;
-    closeModals();
-}
-
-function toggleAdvanced() {
-    const content = document.getElementById('advanced-content');
-    const icon = document.getElementById('adv-icon');
-    const isOpen = content.style.display === 'block';
-    content.style.display = isOpen ? 'none' : 'block';
-    icon.innerText = isOpen ? '▾' : '▴';
-}
-
-function formatJson(id) {
-    try {
-        const el = document.getElementById(id);
-        const obj = JSON.parse(el.value);
-        el.value = JSON.stringify(obj, null, 2);
-    } catch (e) { alert("Invalid JSON"); }
-}
-
-function validateJson(id) {
-    try {
-        JSON.parse(document.getElementById(id).value);
-        alert("JSON is valid!");
-    } catch (e) { alert("Invalid JSON: " + e.message); }
-}
-
-function exportConfig() {
-    const data = {
-        settings: currentSettings,
-        links: JSON.parse(localStorage.links || JSON.stringify(defaultLinks)),
-        customCommands: customCommands,
-        tasks: JSON.parse(localStorage.tasks || "[]"),
-        memo: localStorage.memo || ""
-    };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = "catppuccin_backup.json";
-    a.click();
-}
-
-function importConfig(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = evt => {
-        try {
-            const data = JSON.parse(evt.target.result);
-            if (data.settings) localStorage.settings = JSON.stringify(data.settings);
-            if (data.links) localStorage.links = JSON.stringify(data.links);
-            if (data.customCommands) localStorage.customCommands = JSON.stringify(data.customCommands);
-            if (data.tasks) localStorage.tasks = JSON.stringify(data.tasks);
-            if (data.memo !== undefined) localStorage.memo = data.memo;
-            location.reload();
-        } catch (err) { alert("Invalid backup file!"); }
-    };
-    reader.readAsText(file);
-}
-
-function resetAll() {
-    if (confirm("Full reset?")) { localStorage.clear(); location.reload(); }
-}
-
-// --- ASCII EDITOR ---
-function openAsciiEditor() {
-    document.getElementById('backdrop').style.display = 'block';
-    document.getElementById('ascii-modal').style.display = 'block';
-    document.getElementById('ascii-editor-textarea').value = localStorage.customAscii || asciiPresets.custom;
-    document.getElementById('ascii-editor-textarea').focus();
-    updateAsciiSizeDisplay();
-}
-function saveAsciiArt() {
-    localStorage.customAscii = document.getElementById('ascii-editor-textarea').value;
-    applyCustomAscii();
-    closeModals();
-}
-function clearAsciiEditor() { document.getElementById('ascii-editor-textarea').value = ""; }
-function loadAsciiPreset(p) { document.getElementById('ascii-editor-textarea').value = asciiPresets[p] || asciiPresets.custom; }
-function applyCustomAscii() {
-    const art = document.getElementById('ascii-art');
-    if (art) art.innerText = localStorage.customAscii || asciiPresets.custom;
-}
-
-function adjustAsciiSize(delta) {
-    currentSettings.asciiSize = Math.max(4, Math.min(48, (currentSettings.asciiSize || 8) + delta));
-    saveAndApplySettings();
-    updateAsciiSizeDisplay();
-}
-
-function updateAsciiSizeDisplay() {
-    const display = document.getElementById('ascii-size-display');
-    if (display) display.innerText = (currentSettings.asciiSize || 8) + "px";
-}
-
-// --- VISUALIZER ---
-let visualizerInitialized = false;
-let audioCtx, analyser, dataArray;
-let isSynced = false;
-let sourceNode = null;
-let localSourceNode = null;
-
-function getAudioContext() {
-    if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 64;
-        const bufferLength = analyser.frequencyBinCount;
-        dataArray = new Uint8Array(bufferLength);
-    }
-    return audioCtx;
-}
-
-// --- LOCAL MEDIA HANDLERS ---
-function handleMediaUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const mediaTrack = document.getElementById('media-track');
-    mediaTrack.innerText = "♪ " + file.name;
-    mediaTrack.style.color = "var(--mauve)";
-
-    const audio = document.getElementById('local-audio');
-    const url = URL.createObjectURL(file);
-    audio.src = url;
-
-    setupLocalAudioSource();
-    audio.play();
-    document.getElementById('media-play-pause').innerText = "⏸";
-}
-
-function setupLocalAudioSource() {
-    const ctx = getAudioContext();
-    const audio = document.getElementById('local-audio');
-
-    if (sourceNode) {
-        sourceNode.disconnect();
-        sourceNode = null;
-    }
-
-    if (!localSourceNode) {
-        localSourceNode = ctx.createMediaElementSource(audio);
-        localSourceNode.connect(analyser);
-        analyser.connect(ctx.destination);
-    }
-
-    isSynced = true;
-    if (ctx.state === 'suspended') ctx.resume();
-
-    audio.addEventListener('timeupdate', updateMediaProgress);
-    audio.addEventListener('loadedmetadata', () => {
-        document.getElementById('media-time-total').innerText = formatTime(audio.duration);
-    });
-    audio.addEventListener('ended', () => {
-        document.getElementById('media-play-pause').innerText = "⏯";
-        document.getElementById('media-progress').value = 0;
-    });
-}
-
-function updateMediaProgress() {
-    const audio = document.getElementById('local-audio');
-    const progress = document.getElementById('media-progress');
-    const current = document.getElementById('media-time-current');
-
-    if (!isNaN(audio.duration)) {
-        progress.value = (audio.currentTime / audio.duration) * 100;
-        current.innerText = formatTime(audio.currentTime);
-    }
-}
-
-function seekMedia() {
-    const audio = document.getElementById('local-audio');
-    const progress = document.getElementById('media-progress');
-    if (!isNaN(audio.duration)) {
-        audio.currentTime = (progress.value / 100) * audio.duration;
-    }
-}
-
-function formatTime(s) {
-    const m = Math.floor(s / 60);
-    const secs = Math.floor(s % 60).toString().padStart(2, '0');
-    return `${m}:${secs}`;
-}
-
-function toggleLocalPlayback() {
-    const audio = document.getElementById('local-audio');
-    const btn = document.getElementById('media-play-pause');
-    if (!audio.src) {
-        document.getElementById('media-upload').click();
-        return;
-    }
-    if (audio.paused) {
-        audio.play();
-        btn.innerText = "⏸";
-    } else {
-        audio.pause();
-        btn.innerText = "⏯";
-    }
-}
-
-function initVisualizer() {
-    if (visualizerInitialized) return;
-    const container = document.getElementById('visualizer-bars');
-    if (!container) return;
-    container.replaceChildren();
-    for (let i = 0; i < 20; i++) {
-        const bar = document.createElement('div');
-        bar.className = 'bar';
-        container.appendChild(bar);
-    }
-    visualizerInitialized = true;
-    animateVisualizer();
-}
-
-function animateVisualizer() {
-    if (!currentSettings.showVisualizer || (document.hidden && currentSettings.backgroundOptimization)) {
-        setTimeout(() => requestAnimationFrame(animateVisualizer), 200);
-        return;
-    }
-
-    const bars = document.querySelectorAll('.bar');
-
-    if (isSynced && analyser) {
-        analyser.getByteFrequencyData(dataArray);
-        bars.forEach((bar, i) => {
-            const val = dataArray[i % dataArray.length] || 0;
-            const h = Math.max(2, (val / 255) * 100);
-            bar.style.height = h + "%";
-        });
-    } else {
-        bars.forEach((bar, i) => {
-            const targetHeight = Math.random() * 80 + 10;
-            bar.style.height = targetHeight + "%";
-        });
-    }
-    setTimeout(() => requestAnimationFrame(animateVisualizer), 80);
-}
-
-function initEventListeners() {
-    // Backdrop
-    const backdrop = document.getElementById('backdrop');
-    if (backdrop) backdrop.addEventListener('click', closeModals);
-
-    // ASCII art click — opens minimalium manager in art-only mode
-    const asciiArt = document.getElementById('ascii-art');
-    if (asciiArt) {
-        asciiArt.addEventListener('click', () => {
-            if (currentSettings.minimalismMode === 3) openMinimaliumManager();
+    // Form submit listener fallback for Enter keypress
+    const parentForm = inputEl.closest('form');
+    if (parentForm) {
+        parentForm.addEventListener('submit', e => {
+            e.preventDefault();
+            closeSuggestions();
+            handleCommandSubmit(inputEl.value, isPopup);
         });
     }
 
-    // Sidebar
-    const addBtn = document.querySelector('.add-btn');
-    if (addBtn) addBtn.addEventListener('click', openAddLinkModal);
+    inputEl.addEventListener('input', () => {
+        const val = inputEl.value.trim();
+        if (!val) {
+            closeSuggestions();
+            if (isPopup) closeQAPopup();
+            return;
+        }
 
-    // Add Link Modal
-    const alCat = document.getElementById('al-category');
-    if (alCat) alCat.addEventListener('change', checkNewCategory);
+        const parts = val.split(/\s+/);
+        const trig = parts[0].toLowerCase();
 
-    const alCancel = document.getElementById('add-link-cancel');
-    if (alCancel) alCancel.addEventListener('click', closeModals);
+        // Handle @q and @f in floating search popup
+        if (trig === '@q' || trig === '@f') {
+            const isFolderOnly = trig === '@f';
+            const query = parts.slice(1).join(" ");
+            if (isPopup) {
+                closeSuggestions();
+                openQAPopup(query, isFolderOnly);
+                return;
+            }
+        } else if (isPopup && isQAPopupActive) {
+            closeQAPopup();
+        }
 
-    const alSave = document.getElementById('add-link-save');
-    if (alSave) alSave.addEventListener('click', addSidebarLink);
-
-    // Help Modal
-    const openCmdMgr = document.getElementById('open-cmd-mgr-btn');
-    if (openCmdMgr) openCmdMgr.addEventListener('click', openCommandManager);
-
-    // Command Manager Modal
-    const cmCancel = document.getElementById('cm-cancel');
-    if (cmCancel) cmCancel.addEventListener('click', closeModals);
-
-    const cmSave = document.getElementById('cm-save');
-    if (cmSave) cmSave.addEventListener('click', addCustomCommand);
-
-    // Settings Modal
-    const settingsSelectors = ['setting-theme', 'setting-font', 'setting-density', 'setting-animations', 'setting-time-format', 'setting-alignment', 'setting-engine', 'setting-target'];
-    settingsSelectors.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('change', updateSettings);
+        if (val.startsWith('@theme ')) {
+            const themeOpts = [
+                { cmd: "@theme mocha", desc: "Catppuccin Mocha (Dark)" },
+                { cmd: "@theme macchiato", desc: "Catppuccin Macchiato (Medium Dark)" },
+                { cmd: "@theme frappe", desc: "Catppuccin Frappé (Low Contrast Dark)" },
+                { cmd: "@theme latte", desc: "Catppuccin Latte (Light)" }
+            ];
+            const matches = themeOpts.filter(t => t.cmd.toLowerCase().startsWith(val.toLowerCase()));
+            renderSuggestions((matches.length > 0 ? matches : themeOpts).map(m => ({ text: m.cmd, desc: m.desc, value: m.cmd })));
+        } else if (val.startsWith('@mode ')) {
+            const modeOpts = [
+                { cmd: "@mode standard", desc: "Standard layout (Clock, Search, Quick Access)" },
+                { cmd: "@mode ascii-only", desc: "Minimalist ASCII-Only hero mode" }
+            ];
+            const matches = modeOpts.filter(m => m.cmd.toLowerCase().startsWith(val.toLowerCase()));
+            renderSuggestions((matches.length > 0 ? matches : modeOpts).map(m => ({ text: m.cmd, desc: m.desc, value: m.cmd })));
+        } else if (val.startsWith('@')) {
+            const matches = baseSystemCommands.filter(c => c.cmd.toLowerCase().startsWith(val.split(/\s+/)[0].toLowerCase()));
+            renderSuggestions(matches.map(m => ({ text: m.cmd, desc: m.desc, value: m.cmd })));
+        } else if (val.startsWith('!')) {
+            const matches = currentCustomCommands.filter(c => c.cmd.toLowerCase().startsWith(val.split(/\s+/)[0].toLowerCase()));
+            renderSuggestions(matches.map(m => ({ text: m.cmd, desc: m.desc, value: m.cmd })));
+        } else {
+            fetchGoogleSuggestions(val);
+        }
     });
 
-    const settingsToggles = ['toggle-ascii', 'toggle-seconds', 'toggle-date', 'toggle-enable-commands', 'toggle-shortcuts', 'toggle-focus'];
-    settingsToggles.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('change', updateSettings);
-    });
+    inputEl.addEventListener('keydown', e => {
+        const { box } = getActiveTargetBox();
+        const items = box ? box.querySelectorAll('.suggestion') : [];
 
-    // Minimalium toggle in settings — opens manager when checked, disables when unchecked
-    const minToggleSettings = document.getElementById('toggle-minimalium');
-    if (minToggleSettings) {
-        minToggleSettings.addEventListener('change', () => {
-            if (minToggleSettings.checked) {
-                openMinimaliumManager();
+        if (e.key === 'ArrowDown') {
+            if (isPopup && isQAPopupActive) {
+                e.preventDefault();
+                navigateQAPopup('down');
+                return;
+            }
+            if (items.length > 0) {
+                e.preventDefault();
+                selectedSuggestionIndex = (selectedSuggestionIndex + 1) % items.length;
+                updateSuggestionSelection(items);
+            }
+        } else if (e.key === 'ArrowUp') {
+            if (isPopup && isQAPopupActive) {
+                e.preventDefault();
+                navigateQAPopup('up');
+                return;
+            }
+            if (items.length > 0) {
+                e.preventDefault();
+                selectedSuggestionIndex = (selectedSuggestionIndex - 1 + items.length) % items.length;
+                updateSuggestionSelection(items);
+            }
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (isPopup && isQAPopupActive && qaPopupSelectedIndex >= 0) {
+                if (selectQAPopupItem()) return;
+            }
+            if (selectedSuggestionIndex >= 0 && items[selectedSuggestionIndex]) {
+                const text = items[selectedSuggestionIndex].dataset.value;
+                if (text.startsWith('!')) {
+                    inputEl.value = text + " ";
+                    closeSuggestions();
+                    inputEl.focus();
+                    return;
+                } else if (text.startsWith('@')) {
+                    closeSuggestions();
+                    handleCommandSubmit(text, isPopup);
+                    return;
+                } else {
+                    inputEl.value = text;
+                    closeSuggestions();
+                    executeSearch(text);
+                    return;
+                }
+            }
+            closeSuggestions();
+            handleCommandSubmit(inputEl.value, isPopup);
+        } else if (e.key === 'Escape') {
+            if (isPopup && isQAPopupActive) {
+                closeQAPopup();
+                e.stopPropagation();
+                return;
+            }
+            if (box && box.style.display === 'block') {
+                closeSuggestions();
+                e.stopPropagation();
+                return;
+            }
+            if (isPopup) {
+                closeSearchPopup();
+                e.stopPropagation();
+            }
+        }
+    });
+}
+
+// --- EVENT LISTENERS ---
+function setupEventListeners() {
+    const mainInput = document.getElementById('cmd');
+    const popupInput = document.getElementById('popup-cmd');
+    attachSearchInputHandler(mainInput, false);
+    attachSearchInputHandler(popupInput, true);
+
+    // Global Keybindings
+    document.addEventListener('keydown', e => {
+        // Escape handling
+        if (e.key === 'Escape') {
+            const morePanel = document.getElementById('speed-dial-more-panel');
+            const folderPanel = document.getElementById('speed-dial-folder-panel');
+            if (morePanel && morePanel.style.display === 'block') {
+                closeMorePanel();
+                return;
+            }
+            if (folderPanel && folderPanel.style.display === 'block') {
+                closeFolderPanel();
+                return;
+            }
+            if (isPopupSearchActive) {
+                closeSearchPopup();
+                return;
+            }
+            if (isModalOpen()) {
+                closeAllModals();
+                closeSuggestions();
+                return;
+            }
+            closeSuggestions();
+            return;
+        }
+
+        const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        const isTyping = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
+
+        // Settings Shortcut: Ctrl + , or Cmd + ,
+        if ((e.ctrlKey || e.metaKey) && e.key === ',') {
+            e.preventDefault();
+            openSettingsPage();
+            return;
+        }
+
+        // Help Modal: ? (when not typing)
+        if (e.key === '?' && !isTyping) {
+            e.preventDefault();
+            openHelpModal();
+            return;
+        }
+
+        // Search trigger shortcut check
+        const trigger = currentSettings.searchTrigger || 'ctrl-k';
+        const isCtrlK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+        const isSlash = (e.key === '/' || e.code === 'Slash') && !isTyping;
+        const isSpace = (e.key === ' ' || e.code === 'Space') && !isTyping && trigger === 'space';
+
+        let triggerMatched = false;
+        if (isCtrlK) triggerMatched = true; // Preferred default everywhere
+        if (trigger === '/' && isSlash) triggerMatched = true;
+        if (trigger === 'space' && isSpace) triggerMatched = true;
+        if (trigger === 'ctrl-k' && isSlash) triggerMatched = true; // Support / as convenient alias
+
+        if (triggerMatched) {
+            e.preventDefault();
+            if (currentSettings.mode === 'ascii-only') {
+                openSearchPopup();
             } else {
-                setMinimaliumMode(0);
+                if (currentSettings.showSearchBar && cmdInput) {
+                    enforceFocus();
+                } else {
+                    openSearchPopup();
+                }
+            }
+            return;
+        }
+    });
+
+    // Close buttons
+    document.querySelectorAll('.modal-close-btn, .ascii-cancel-btn').forEach(btn => {
+        btn.addEventListener('click', closeAllModals);
+    });
+
+    if (backdrop) backdrop.addEventListener('click', closeAllModals);
+
+    const popupCloseHint = document.getElementById('popup-search-close-hint');
+    if (popupCloseHint) popupCloseHint.addEventListener('click', closeSearchPopup);
+
+    if (searchPopupBackdrop) {
+        searchPopupBackdrop.addEventListener('click', e => {
+            if (e.target === searchPopupBackdrop) {
+                closeSearchPopup();
             }
         });
     }
 
-    // Advanced Drawer
-    const toggleAdvLabel = document.getElementById('toggle-adv-label');
-    if (toggleAdvLabel) toggleAdvLabel.addEventListener('click', toggleAdvanced);
+    const helpOpenSettingsBtn = document.getElementById('help-open-settings-btn');
+    if (helpOpenSettingsBtn) {
+        helpOpenSettingsBtn.addEventListener('click', openSettingsPage);
+    }
 
-    const formatLinks = document.getElementById('format-links-btn');
-    if (formatLinks) formatLinks.addEventListener('click', () => formatJson('links-editor'));
+    const hint = document.getElementById('search-hint');
+    if (hint && cmdInput) {
+        hint.addEventListener('click', () => cmdInput.focus());
+    }
 
-    const validateLinks = document.getElementById('validate-links-btn');
-    if (validateLinks) validateLinks.addEventListener('click', () => validateJson('links-editor'));
-
-    const formatCmds = document.getElementById('format-cmds-btn');
-    if (formatCmds) formatCmds.addEventListener('click', () => formatJson('commands-editor'));
-
-    const validateCmds = document.getElementById('validate-cmds-btn');
-    if (validateCmds) validateCmds.addEventListener('click', () => validateJson('commands-editor'));
-
-    const saveAllConfigsBtn = document.getElementById('save-all-configs-btn');
-    if (saveAllConfigsBtn) saveAllConfigsBtn.addEventListener('click', saveAllConfigs);
-
-    const exportBtn = document.getElementById('export-btn');
-    if (exportBtn) exportBtn.addEventListener('click', exportConfig);
-
-    const importInput = document.getElementById('import-input');
-    if (importInput) importInput.addEventListener('change', importConfig);
-
-    document.querySelectorAll('.reset-btn').forEach(btn => {
+    // ASCII Editor Actions
+    document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
         btn.addEventListener('click', () => {
-            const type = btn.dataset.type;
-            if (type) resetSpecific(type);
+            const presetName = btn.dataset.preset;
+            const ta = document.getElementById('ascii-editor-textarea');
+            if (ta && asciiPresets[presetName]) {
+                ta.value = asciiPresets[presetName];
+            }
         });
     });
 
-    // Widgets Modal
-    const minToggle2 = document.getElementById('toggle-minimalium-2');
-    if (minToggle2) {
-        minToggle2.addEventListener('change', function() {
-            const minToggle = document.getElementById('toggle-minimalium');
-            if (minToggle) minToggle.checked = this.checked;
+    document.querySelectorAll('.preset-btn[data-delta]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const delta = parseInt(btn.dataset.delta, 10);
+            currentSettings.asciiSize = Math.max(4, Math.min(32, (currentSettings.asciiSize || 8) + delta));
+            saveAndApplySettings();
+            const sizeDisplay = document.getElementById('ascii-size-display');
+            if (sizeDisplay) sizeDisplay.textContent = currentSettings.asciiSize + 'px';
+        });
+    });
+
+    const asciiClearBtn = document.getElementById('ascii-clear');
+    if (asciiClearBtn) {
+        asciiClearBtn.addEventListener('click', () => {
+            const ta = document.getElementById('ascii-editor-textarea');
+            if (ta) ta.value = '';
         });
     }
-    
-    const widgetToggles = ['w-toggle-sidebar', 'w-toggle-widgets', 'w-toggle-ascii', 'w-toggle-tasks', 'w-toggle-notes', 'w-toggle-timer', 'w-toggle-weather', 'w-toggle-media', 'w-toggle-system', 'w-toggle-visualizer', 'w-toggle-bg-opt'];
-    widgetToggles.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('change', updateSettings);
+
+    const asciiSaveBtn = document.getElementById('ascii-save');
+    if (asciiSaveBtn) {
+        asciiSaveBtn.addEventListener('click', () => {
+            const ta = document.getElementById('ascii-editor-textarea');
+            if (ta) {
+                localStorage.setItem('customAscii', ta.value);
+                currentSettings.ascii = true;
+                saveAndApplySettings();
+                closeAllModals();
+            }
+        });
+    }
+
+    // Footer Hint Click Actions
+    const hintHelp = document.getElementById('hint-help');
+    if (hintHelp) {
+        hintHelp.addEventListener('click', openHelpModal);
+    }
+    const hintSettings = document.getElementById('hint-settings');
+    if (hintSettings) {
+        hintSettings.addEventListener('click', openSettingsPage);
+    }
+    const hintAscii = document.getElementById('hint-ascii');
+    if (hintAscii) {
+        hintAscii.addEventListener('click', openAsciiModal);
+    }
+
+    // Speed Dial Panel Close Controls
+    const moreCloseBtn = document.getElementById('speed-dial-more-close');
+    if (moreCloseBtn) moreCloseBtn.addEventListener('click', closeMorePanel);
+
+    const folderCloseBtn = document.getElementById('speed-dial-folder-close');
+    if (folderCloseBtn) folderCloseBtn.addEventListener('click', closeFolderPanel);
+
+    const folderBackBtn = document.getElementById('speed-dial-folder-back');
+    if (folderBackBtn) folderBackBtn.addEventListener('click', () => {
+        closeFolderPanel();
     });
 
-    // Timer
-    const timerToggle = document.getElementById('timer-toggle');
-    if (timerToggle) timerToggle.addEventListener('click', toggleTimer);
-
-    const resetTimerBtn = document.getElementById('reset-timer-btn');
-    if (resetTimerBtn) resetTimerBtn.addEventListener('click', resetTimer);
-
-    // Media
-    const mediaTrigger = document.getElementById('media-upload-trigger');
-    if (mediaTrigger) mediaTrigger.addEventListener('click', () => document.getElementById('media-upload').click());
-
-    const mediaProgress = document.getElementById('media-progress');
-    if (mediaProgress) mediaProgress.addEventListener('input', seekMedia);
-
-    const mediaPlayPause = document.getElementById('media-play-pause');
-    if (mediaPlayPause) mediaPlayPause.addEventListener('click', toggleLocalPlayback);
-
-    const mediaUpload = document.getElementById('media-upload');
-    if (mediaUpload) mediaUpload.addEventListener('change', handleMediaUpload);
-
-    // ASCII Modal
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-        if (btn.dataset.preset) {
-            btn.addEventListener('click', () => loadAsciiPreset(btn.dataset.preset));
+    // Close suggestions and speed dial panels on outside click
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.search-container') && !e.target.closest('.search-popup-card')) {
+            closeSuggestions();
         }
-        if (btn.dataset.delta) {
-            btn.addEventListener('click', () => adjustAsciiSize(parseInt(btn.dataset.delta)));
+        if (!e.target.closest('#speed-dial') && !e.target.closest('#speed-dial-more-panel') && !e.target.closest('#speed-dial-folder-panel')) {
+            closeMorePanel();
+            closeFolderPanel();
         }
     });
 
-    const asciiClear = document.getElementById('ascii-clear');
-    if (asciiClear) asciiClear.addEventListener('click', clearAsciiEditor);
-
-    document.querySelectorAll('.ascii-cancel').forEach(btn => btn.addEventListener('click', closeModals));
-
-    const asciiSave = document.getElementById('ascii-save');
-    if (asciiSave) asciiSave.addEventListener('click', saveAsciiArt);
-
-    // Minimalium Manager
-    document.querySelectorAll('.min-mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => setMinimaliumMode(parseInt(btn.dataset.mode)));
+    // Window focus restoration for Standard Mode
+    window.addEventListener('focus', () => {
+        if (!isModalOpen() && !isPopupSearchActive && currentSettings.mode === 'standard') {
+            enforceFocus();
+        }
     });
 
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !isModalOpen() && !isPopupSearchActive && currentSettings.mode === 'standard') {
+            enforceFocus();
+        }
+    });
+
+    // Cross-tab synchronization with dedicated settings.html
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'settings' || e.key === 'customCommands' || e.key === 'quickLinks' || e.key === 'customAscii' || e.key === 'quickAccessItems') {
+            const updated = initializeState();
+            currentSettings = updated.settings;
+            currentQuickLinks = updated.quickLinks;
+            currentCustomCommands = updated.customCmds;
+            currentQAItems = updated.qaItems;
+            applySettings();
+        }
+    });
 }
 
-// --- INIT ---
+// --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', () => {
-    // Reset settings if corrupted or on first load
-    if (!localStorage.settings || localStorage.settings === 'undefined') {
-        forceResetSettings();
+    applySettings();
+    setupEventListeners();
+    setInterval(updateClock, 1000);
+    if (currentSettings.mode === 'standard') {
+        enforceFocus();
     }
-    initEventListeners();
-    renderTasks();
-    renderLinks();
-    applyCustomAscii();
-    loadSettings();
+});
+
+// Window load fallback focus (Standard Mode only)
+window.addEventListener('load', () => {
+    if (currentSettings.mode === 'standard') {
+        enforceFocus();
+    }
 });

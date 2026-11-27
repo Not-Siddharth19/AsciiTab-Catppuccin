@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AsciiTab Preferences</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="AsciiTab.png">
+    <link rel="stylesheet" href="settings.css">
+    <script src="settings.js" defer></script>
+</head>
+
+<body class="theme-mocha">
+
+    <div class="settings-layout">
+
+        <!-- Left Sidebar -->
+        <nav class="settings-sidebar" id="settings-sidebar">
+            <div class="sidebar-brand">
+                <span class="sidebar-brand-icon">✦</span>
+                <span class="sidebar-brand-name">AsciiTab</span>
+            </div>
+
+            <ul class="sidebar-nav" id="sidebar-nav">
+                <li class="nav-item active" data-section="section-general">
+                    <span class="nav-icon">⚙</span>
+                    <span class="nav-label">General</span>
+                </li>
+                <li class="nav-item" data-section="section-appearance">
+                    <span class="nav-icon">🎨</span>
+                    <span class="nav-label">Appearance</span>
+                </li>
+                <li class="nav-item" data-section="section-visibility">
+                    <span class="nav-icon">👁</span>
+                    <span class="nav-label">Visibility</span>
+                </li>
+                <li class="nav-item" data-section="section-search">
+                    <span class="nav-icon">🔍</span>
+                    <span class="nav-label">Search</span>
+                </li>
+                <li class="nav-item" data-section="section-shortcuts">
+                    <span class="nav-icon">⌨</span>
+                    <span class="nav-label">Shortcuts</span>
+                </li>
+                <li class="nav-item" data-section="section-commands">
+                    <span class="nav-icon">$</span>
+                    <span class="nav-label">Commands</span>
+                </li>
+                <li class="nav-item" data-section="section-quick-access">
+                    <span class="nav-icon">⚡</span>
+                    <span class="nav-label">Quick Access</span>
+                </li>
+                <li class="nav-item" data-section="section-quick-links">
+                    <span class="nav-icon">🔗</span>
+                    <span class="nav-label">Quick Links</span>
+                </li>
+                <li class="nav-item" data-section="section-ascii-hub">
+                    <span class="nav-icon">◈</span>
+                    <span class="nav-label">ASCII Hero Hub</span>
+                    <span class="nav-badge-soon">soon</span>
+                </li>
+                <li class="nav-item" data-section="section-backup">
+                    <span class="nav-icon">💾</span>
+                    <span class="nav-label">Backup</span>
+                </li>
+                <li class="nav-item" data-section="section-about">
+                    <span class="nav-icon">ℹ</span>
+                    <span class="nav-label">About</span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <span class="save-indicator" id="save-indicator">✓ Saved</span>
+                <a href="index.html" class="sidebar-back-btn" id="btn-back-home">← Startpage</a>
+            </div>
+        </nav>
+
+        <!-- Right Content Area -->
+        <main class="settings-content" id="settings-content">
+
+            <!-- General Section -->
+            <section class="settings-section" id="section-general">
+                <div class="section-header">
+                    <h2 class="section-title">General</h2>
+                    <p class="section-desc">Default startpage mode and core interface interactions.</p>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-row">
+                        <div>
+                            <label for="setting-mode" class="row-label">Default Homepage Mode</label>
+                            <div class="row-subtext">Standard Mode displays full startpage layout; ASCII Only Mode displays strictly ASCII artwork.</div>
+                        </div>
+                        <select id="setting-mode">
+                            <option value="standard">Standard Mode</option>
+                            <option value="ascii-only">ASCII Only Mode</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <label for="setting-search-trigger" class="row-label">Search Shortcut Trigger</label>
+                            <div class="row-subtext">Shortcut to invoke the floating search popup in ASCII-Only Mode or from anywhere on the page.</div>
+                        </div>
+                        <select id="setting-search-trigger">
+                            <option value="ctrl-k">Ctrl + K / Cmd + K (Preferred)</option>
+                            <option value="/">/ (Slash)</option>
+                            <option value="space">Space</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appearance Section -->
+            <section class="settings-section" id="section-appearance">
+                <div class="section-header">
+                    <h2 class="section-title">Appearance & Theme</h2>
+                    <p class="section-desc">Curated Catppuccin color palette and typography scaling.</p>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-row">
+                        <label for="setting-theme" class="row-label">Catppuccin Flavour</label>
+                        <select id="setting-theme">
+                            <option value="mocha">Mocha (Dark)</option>
+                            <option value="macchiato">Macchiato</option>
+                            <option value="frappe">Frappé</option>
+                            <option value="latte">Latte (Light)</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-row">
+                        <label for="setting-font" class="row-label">Font Size</label>
+                        <select id="setting-font">
+                            <option value="small">Small</option>
+                            <option value="normal">Normal</option>
+                            <option value="large">Large</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-row">
+                        <label for="setting-density" class="row-label">Interface Density</label>
+                        <select id="setting-density">
+                            <option value="compact">Compact</option>
+                            <option value="normal">Normal</option>
+                            <option value="spaced">Spaced</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-row">
+                        <label for="setting-animations" class="row-label">Transitions & Animations</label>
+                        <select id="setting-animations">
+                            <option value="on">Subtle (Smooth Transitions)</option>
+                            <option value="off">Off (Instant)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Visibility Section -->
+            <section class="settings-section" id="section-visibility">
+                <div class="section-header">
+                    <h2 class="section-title">Homepage Visibility</h2>
+                    <p class="section-desc">Independently toggle elements for <strong>Standard Mode</strong>.<br><em>Note: In ASCII Only Mode, all non-ASCII elements remain strictly hidden on initial tab render.</em></p>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-row">
+                        <div>
+                            <label for="toggle-ascii" class="row-label">ASCII Artwork Banner</label>
+                            <div class="row-subtext">Display ASCII hero artwork in Standard Mode.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="toggle-ascii"><span class="slider"></span></label>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <label for="toggle-search-bar" class="row-label">Central Search Bar</label>
+                            <div class="row-subtext">Keep central search bar visible on homepage in Standard Mode.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="toggle-search-bar"><span class="slider"></span></label>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <label for="toggle-clock" class="row-label">Digital Clock</label>
+                            <div class="row-subtext">Display main digital clock in Standard Mode.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="toggle-clock"><span class="slider"></span></label>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <label for="toggle-date" class="row-label">Calendar Date</label>
+                            <div class="row-subtext">Display current date underneath clock in Standard Mode.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="toggle-date"><span class="slider"></span></label>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <label for="toggle-seconds" class="row-label">Clock Seconds</label>
+                            <div class="row-subtext">Display ticking seconds in the digital clock.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="toggle-seconds"><span class="slider"></span></label>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <label for="setting-time-format" class="row-label">Time Format</label>
+                            <div class="row-subtext">Choose 24-hour military format or 12-hour AM/PM format.</div>
+                        </div>
+                        <select id="setting-time-format">
+                            <option value="24h">24-Hour (e.g. 14:30)</option>
+                            <option value="12h">12-Hour (e.g. 2:30 PM)</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <label for="toggle-quick-links" class="row-label">Quick Links Row</label>
+                            <div class="row-subtext">Display single-row bookmark shortcuts.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="toggle-quick-links"><span class="slider"></span></label>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <label for="toggle-help-bar" class="row-label">Keyboard Shortcut Hints Bar</label>
+                            <div class="row-subtext">Display bottom keyboard hints bar in Standard Mode.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="toggle-help-bar"><span class="slider"></span></label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search Section -->
+            <section class="settings-section" id="section-search">
+                <div class="section-header">
+                    <h2 class="section-title">Search Behavior</h2>
+                    <p class="section-desc">Search provider selection, suggestion completions, and target tab.</p>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-row">
+                        <label for="setting-engine" class="row-label">Default Search Engine</label>
+                        <select id="setting-engine">
+                            <option value="google">Google</option>
+                            <option value="duckduckgo">DuckDuckGo</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <label for="toggle-suggestions" class="row-label">Real-time Search Suggestions</label>
+                            <div class="row-subtext">Display query completion dropdown as you type in search.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="toggle-suggestions"><span class="slider"></span></label>
+                    </div>
+
+                    <div class="settings-row">
+                        <label for="setting-target" class="row-label">Search Query Destination</label>
+                        <select id="setting-target">
+                            <option value="current">Current Tab</option>
+                            <option value="new">New Tab</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <label for="toggle-autofocus" class="row-label">Automatic Search Focus (Standard Mode)</label>
+                            <div class="row-subtext">Automatically target search bar on initial new-tab open in Standard Mode.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="toggle-autofocus"><span class="slider"></span></label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Shortcuts Section -->
+            <section class="settings-section" id="section-shortcuts">
+                <div class="section-header">
+                    <h2 class="section-title">Shortcuts Reference</h2>
+                    <p class="section-desc">Review available keyboard shortcuts.<br><em>If your browser reserves <code>Ctrl + K</code>, AsciiTab also supports <code>/</code> or <code>Space</code>.</em></p>
+                </div>
+
+                <div class="settings-card" style="padding: 0; overflow: hidden;">
+                    <table class="shortcuts-table">
+                        <thead>
+                            <tr>
+                                <th>Shortcut</th>
+                                <th>Action</th>
+                                <th>Context</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd></td><td>Open Floating Search Popup / Focus Search</td><td>Global / ASCII-Only Mode</td></tr>
+                            <tr><td><kbd>ESC</kbd></td><td>Close Search Popup / Suggestions</td><td>Popup / Search</td></tr>
+                            <tr><td><kbd>Ctrl</kbd> + <kbd>,</kbd></td><td>Open Settings Page</td><td>Global</td></tr>
+                            <tr><td><kbd>?</kbd></td><td>Open Command Help Modal</td><td>Standard Mode</td></tr>
+                            <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Navigate Search Suggestions</td><td>Search active</td></tr>
+                            <tr><td><kbd>@q</kbd> [query]</td><td>Open Quick Access popup / filter shortcuts</td><td>Search / Popup</td></tr>
+                            <tr><td><kbd>@f</kbd> [name]</td><td>Browse / filter folders in floating popup</td><td>Search / Popup</td></tr>
+                            <tr><td><kbd>Enter</kbd></td><td>Execute Search, Open Shortcut, or Command</td><td>Search active</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Custom Commands Section -->
+            <section class="settings-section" id="section-commands">
+                <div class="section-header">
+                    <h2 class="section-title">Custom Search Commands</h2>
+                    <p class="section-desc">Prefix shortcuts (e.g. <code>!gh linux</code> searches GitHub). Manage existing commands or create new ones below:</p>
+                </div>
+
+                <div id="cm-list" class="custom-command-list"></div>
+
+                <div class="command-add-form" id="command-form-box">
+                    <div class="form-title" id="cm-form-title">Add New Custom Command</div>
+                    <input type="hidden" id="cm-edit-index" value="-1">
+                    <div class="form-row">
+                        <div class="form-field" style="max-width: 130px;">
+                            <label for="cm-prefix">Prefix</label>
+                            <input id="cm-prefix" class="text-input" placeholder="!gh">
+                        </div>
+                        <div class="form-field" style="flex: 1;">
+                            <label for="cm-desc">Description</label>
+                            <input id="cm-desc" class="text-input" placeholder="GitHub Search">
+                        </div>
+                    </div>
+                    <div class="form-row" style="margin-top: 10px;">
+                        <div class="form-field" style="flex: 1;">
+                            <label for="cm-url">URL Template (appends query)</label>
+                            <input id="cm-url" class="text-input" placeholder="https://github.com/search?q=">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button id="cm-cancel-edit-btn" class="mini-btn" style="display:none;">Cancel Edit</button>
+                        <button id="cm-add-btn" class="mini-btn btn-primary">+ Add Command</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Access Section -->
+            <section class="settings-section" id="section-quick-access">
+                <div class="section-header">
+                    <h2 class="section-title">Quick Access & Speed Dial</h2>
+                    <p class="section-desc">Manage your folders and website shortcuts. Select up to 5 top-level items for the homepage speed dial; additional items are accessible via "More" and the @q / @f commands.</p>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-row">
+                        <div>
+                            <label class="row-label" for="setting-qa-style">Quick Access Display Style</label>
+                            <span class="row-subtext">Choose how shortcuts appear on the Standard Mode homepage</span>
+                        </div>
+                        <select id="setting-qa-style" class="select-input" style="min-width: 230px;">
+                            <option value="letter">Style A — Letter icons (Compact tiles)</option>
+                            <option value="custom">Style B — Custom icons (Uploaded images)</option>
+                            <option value="name">Style C — Name only (Minimal text links)</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <label for="toggle-qa-labels" class="row-label">Show Name Labels Under Icons</label>
+                            <div class="row-subtext">Display the shortcut name below each tile in Style A and Style B. Has no effect in Style C (name-only).</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="toggle-qa-labels"><span class="slider"></span></label>
+                    </div>
+                </div>
+
+                <div class="qa-status-card" id="qa-status-card">
+                    <div class="qa-status-info">
+                        <span class="qa-status-title">Homepage Speed Dial:</span>
+                        <span class="qa-status-badge" id="qa-slots-badge">0 / 5 Slots Used</span>
+                    </div>
+                    <span class="qa-status-hint">Top-level items with [HOMEPAGE] badge appear directly on the homepage.</span>
+                </div>
+
+                <div id="qa-list" class="qa-list-container" role="list" aria-label="Quick Access items list"></div>
+
+                <div class="command-add-form" id="qa-form-container">
+                    <div class="form-title" id="qa-form-title">Add Quick Access Shortcut</div>
+                    <input type="hidden" id="qa-edit-id" value="">
+
+                    <div class="form-row" style="margin-bottom: 12px; gap: 16px;">
+                        <label class="qa-type-radio">
+                            <input type="radio" name="qa-item-type" id="qa-type-website" value="website" checked>
+                            <span>Website Shortcut</span>
+                        </label>
+                        <label class="qa-type-radio">
+                            <input type="radio" name="qa-item-type" id="qa-type-folder" value="folder">
+                            <span>Folder</span>
+                        </label>
+                    </div>
+
+                    <div class="form-row" style="align-items: flex-end;">
+                        <div class="form-field" style="width: 52px; align-items: center;">
+                            <label>Icon</label>
+                            <div class="qa-icon-tile icon-website" id="qa-form-icon-preview">?</div>
+                        </div>
+                        <div class="form-field" style="flex: 1;">
+                            <label for="qa-name-input">Display Name</label>
+                            <input id="qa-name-input" class="text-input" placeholder="e.g. GitHub or Social" autocomplete="off">
+                        </div>
+                        <div class="form-field" id="qa-url-group" style="flex: 2;">
+                            <label for="qa-url-input">Destination URL</label>
+                            <input id="qa-url-input" class="text-input" placeholder="https://..." autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 10px; align-items: center; gap: 10px;">
+                        <input type="file" id="qa-icon-file-input" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon" style="display:none">
+                        <button type="button" id="qa-icon-upload-btn" class="mini-btn">Upload Custom Icon</button>
+                        <button type="button" id="qa-icon-remove-btn" class="mini-btn btn-danger" style="display:none">✕ Remove Custom Icon</button>
+                        <span id="qa-icon-status" style="font-size: 0.74rem; color: var(--overlay1);">PNG, JPEG, WebP, SVG</span>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 12px; align-items: center; justify-content: space-between;">
+                        <div class="form-field" id="qa-folder-group" style="max-width: 260px;">
+                            <label for="qa-folder-select">Parent Folder</label>
+                            <select id="qa-folder-select" class="select-input">
+                                <option value="">None (Top-Level)</option>
+                            </select>
+                        </div>
+                        <div class="form-field" id="qa-homepage-group" style="flex-direction: row; align-items: center; gap: 8px; margin-top: 14px;">
+                            <input type="checkbox" id="qa-homepage-checkbox">
+                            <label for="qa-homepage-checkbox" style="font-size: 0.8rem; cursor: pointer; color: var(--text);">
+                                Pin to Homepage Speed Dial (max 5)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="qa-cancel-edit-btn" class="mini-btn" style="display:none;">Cancel Edit</button>
+                        <button id="qa-save-btn" class="mini-btn btn-primary">+ Add Item</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Links Section -->
+            <section class="settings-section" id="section-quick-links">
+                <div class="section-header">
+                    <h2 class="section-title">Quick Links Configuration</h2>
+                    <p class="section-desc">Manage bookmark links shown in Standard Mode:</p>
+                </div>
+
+                <div id="ql-list" class="custom-command-list"></div>
+
+                <div class="command-add-form">
+                    <div class="form-title">Add Quick Link</div>
+                    <div class="form-row">
+                        <div class="form-field" style="max-width: 160px;">
+                            <label for="ql-title">Title</label>
+                            <input id="ql-title" class="text-input" placeholder="GitHub">
+                        </div>
+                        <div class="form-field" style="flex: 1;">
+                            <label for="ql-url">URL</label>
+                            <input id="ql-url" class="text-input" placeholder="https://github.com">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button id="ql-add-btn" class="mini-btn btn-primary">+ Add Link</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Backup & Maintenance Section -->
+            <section class="settings-section" id="section-backup">
+                <div class="section-header">
+                    <h2 class="section-title">Backup & Maintenance</h2>
+                    <p class="section-desc">Export or import your complete configuration JSON, or reset preferences safely.</p>
+                </div>
+
+                <div class="data-actions-grid">
+                    <button id="export-btn" class="mini-btn">Export Config JSON</button>
+                    <label class="mini-btn file-upload-label">
+                        Import Config JSON
+                        <input type="file" id="import-input" accept=".json" style="display:none">
+                    </label>
+                    <button id="reset-settings-btn" class="mini-btn">Restore Default Preferences</button>
+                    <button id="reset-all-btn" class="mini-btn btn-danger">Factory Reset All Data</button>
+                </div>
+            </section>
+
+            <!-- ASCII Hero Hub Section (Coming Soon) -->
+            <section class="settings-section" id="section-ascii-hub">
+                <div class="section-header">
+                    <h2 class="section-title">ASCII Hero Hub</h2>
+                    <p class="section-desc">A dedicated gallery and editor for ASCII art presets — browse, import, and craft your own heroes.</p>
+                </div>
+
+                <div class="coming-soon-card">
+                    <div class="coming-soon-glyph">◈</div>
+                    <div class="coming-soon-title">Coming Soon</div>
+                    <div class="coming-soon-body">
+                        The ASCII Hero Hub is under active development.<br>
+                        When released, you'll be able to browse a built-in preset gallery,
+                        import community ASCII art, and fine-tune your hero with a live editor
+                        — all without leaving the settings page.
+                    </div>
+                    <div class="coming-soon-tags">
+                        <span class="cs-tag">Preset Gallery</span>
+                        <span class="cs-tag">Live Editor</span>
+                        <span class="cs-tag">Community Import</span>
+                        <span class="cs-tag">Export / Share</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- About Section -->
+            <section class="settings-section" id="section-about">
+                <div class="section-header">
+                    <h2 class="section-title">About AsciiTab</h2>
+                </div>
+                <div class="about-card settings-card">
+                    <p><strong>AsciiTab V2</strong> (Version 4.1.0)</p>
+                    <p style="margin-top: 6px;">A minimalist, keyboard-centric browser startpage with ASCII hero art and Catppuccin theming, built for Firefox and Zen Browser.</p>
+                    <p style="margin-top: 10px;">Repository: <a href="https://github.com/Not-Siddharth19/AsciiTab-Catppuccin" target="_blank" rel="noopener noreferrer">Not-Siddharth19/AsciiTab-Catppuccin</a></p>
+                    <p style="margin-top: 4px;">License: MPL-2.0</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+</body>
+</html>
