@@ -6,6 +6,7 @@ A keyboard-first browser startpage engineered for developers, featuring Catppucc
 ![Theme Macchiato](https://img.shields.io/badge/theme-Macchiato-c6a0f6?logoColor=cad3f5&style=flat)
 ![Theme Frappé](https://img.shields.io/badge/theme-Frappe-ca9ee6?logoColor=c6d3ef&style=flat)
 ![Theme Latte](https://img.shields.io/badge/theme-Latte-8839ef?logoColor=4c4f69&style=flat)
+![Version](https://img.shields.io/badge/version-4.1.0-green?style=flat)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-blue?style=flat)
 ![Target](https://img.shields.io/badge/browsers-Firefox%20%7C%20Zen-orange?style=flat)
 
@@ -32,9 +33,11 @@ A keyboard-first browser startpage engineered for developers, featuring Catppucc
   - **Search**: Search engines (Google / DuckDuckGo), suggestions toggle, tab destination, and autofocus controls.
   - **Shortcuts**: Detailed shortcut cheat sheet with browser conflict notes.
   - **Custom Commands**: Full manager to view, add, edit, and delete prefix commands (`!gh`, `!yt`, `!r`, `!g`, `!ai`, etc.).
-  - **Quick Access**: Select display style (Letter, Custom, Name), upload/remove custom icons, manage folders and websites, and configure homepage slots.
+  - **Quick Access**: Select display style (Letter, Custom, Name), toggle optional labels under tiles, upload/remove custom icons, manage folders and websites, and configure up to 5 homepage slots.
+  - **Quick Links**: Manage legacy/optional quick links row.
+  - **ASCII Hub**: Choose from built-in ASCII hero presets or write and preview custom ASCII artwork.
   - **Backup & Maintenance**: Export/Import JSON configs, default preferences reset, and factory reset.
-  - **About**: Version information, description, and repository links.
+  - **About**: Version information (`4.1.0`), description, and repository links.
 - **Zero Idle Background Overhead**: Completely eliminated all legacy sidebar widgets, CPU/RAM simulators, audio visualizers, and timers.
 
 ---
@@ -55,20 +58,22 @@ A keyboard-first browser startpage engineered for developers, featuring Catppucc
 ## 🔍 Commands
 
 ### System Commands (`@`)
-- `@q` — Open Quick Access popup (or `@q <query>` to filter, `@q more` for overflow items)
-- `@f` — Browse or filter saved folders in popup
+- `@q` or `@quick` / `@qa` — Open Quick Access popup (or `@q <query>` to filter, `@q more` for overflow items)
+- `@f` or `@folders` / `@folder` — Browse or filter saved folders in popup
 - `@h` or `@help` — Open Keyboard & Command Reference modal
-- `@s` or `@settings` — Open dedicated Preferences page
-- `@ae` or `@ascii` — Open ASCII Hero Editor & Presets
-- `@theme <mocha|macchiato|frappe|latte>` — Quick-switch Catppuccin theme
-- `@mode <standard|ascii-only>` — Quick-switch homepage mode
+- `@s` or `@settings` / `@conf` / `@config` — Open dedicated Preferences page
+- `@ae` or `@ascii` / `@edit` / `@art` — Open ASCII Hero Editor & Presets
+- `@theme <mocha|macchiato|frappe|latte|dark|light>` — Switch Catppuccin theme (or omit argument to cycle)
+- `@mode <standard|ascii-only>` — Switch homepage mode (or omit argument to toggle)
 - `@c` or `@clear` — Clear search input
+- `@r` or `@reload` — Reload the startpage
 - `@reset` — Restore default preferences
 
 ### Built-in Search Prefixes (`!`)
 - `!gh <query>` — Search GitHub repositories
 - `!yt <query>` — Search YouTube videos
 - `!r <subreddit>` — Open Reddit subreddit
+- `!g <query>` — Search Google
 - `!ai <prompt>` — Prompt ChatGPT
 - `!w <topic>` — Search Wikipedia
 - `!wa <expression>` — Query Wolfram Alpha
@@ -105,9 +110,13 @@ In Firefox and Zen Browser:
 ├── settings.html         # Dedicated full-page preferences interface
 ├── settings.css          # Catppuccin styling for preferences page
 ├── settings.js           # Settings manager, storage persistence, and command suite
+├── icons/                # Extension icon assets (16px, 48px, 128px)
 ├── AsciiTab.png          # Extension icon
 ├── README.md             # Project documentation
-└── DOCUMENTATION.md      # Technical architecture documentation
+├── DOCUMENTATION.md      # Technical architecture documentation
+├── PRIVACY_POLICY.md     # Extension privacy policy
+├── REVIEWERS.md          # Notes for browser add-on reviewers
+└── LICENSE               # MPL-2.0 license
 ```
 
 ---
@@ -115,7 +124,7 @@ In Firefox and Zen Browser:
 ## 🛡️ Privacy & Performance
 
 - **100% Local**: No external telemetry, trackers, or user tracking.
-- **Minimal Permissions**: Requests only `storage` in `manifest.json`.
+- **Minimal Permissions**: Requests only `storage` and `https://suggestqueries.google.com/*` (for optional search suggestions) in `manifest.json`.
 - **Zero Idle Background Overhead**: No polling loops, timers, or background canvas renders.
 - **Offline First**: All user preferences, links, custom commands, and custom ASCII artwork remain stored in your local browser profile.
 
